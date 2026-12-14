@@ -1,0 +1,108 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expectations } from "../tests/acceptance";
+
+test("each documented route has its own content, headings, navigation and accessible layout", async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(180000);
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (!["HEAD", "GET", "OPTIONS"].includes(r.method())) writes.push(r.url());
+  });
+  for (const [path, area, label, content] of expectations) {
+    await test.step(path, async () => {
+      expect((await page.goto(path))?.status()).toBe(200);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(
+        page.getByRole("heading", { level: 1 }),
+      ).toHaveAccessibleName(path === "/" ? /The Photography\s*Club\./ : label);
+      await expect(page.locator("main")).toContainText(content);
+      await expect(page.getByText(/Synthetic data/)).toBeVisible();
+      await expect(page.locator("form,input,textarea")).toHaveCount(0);
+      if (path !== "/")
+        await expect(page.locator("main .tag")).toContainText(
+          area + " · Synthetic preview",
+        );
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      if (path.endsWith("/events") || path.endsWith("/contests")) {
+        if (!path.startsWith("/admin"))
+          await expect(page.locator("article h2")).toHaveText(content);
+      }
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect
+        .soft(
+          violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+          path,
+        )
+        .toEqual([]);
+      if (isMobile && area !== "Student community")
+        await page.getByRole("button", { name: "Menu" }).press("Enter");
+      const nav = page.getByRole("navigation", { name: area });
+      await expect(nav.locator('a[aria-current="page"]')).toHaveAccessibleName(
+        label,
+      );
+      expect(
+        await nav
+          .locator("a")
+          .evaluateAll((nodes) =>
+            nodes.every((n) => n.clientWidth >= 44 && n.clientHeight >= 44),
+          ),
+      ).toBe(true);
+    });
+  }
+  expect(writes).toEqual([]);
+});
+test("all menu destinations can be reached using Enter", async ({
+  page,
+  isMobile,
+}) => {
+  for (const [path, area, label] of expectations) {
+    const start =
+      area === "Public site"
+        ? "/about"
+        : area === "Student community"
+          ? "/student/profile"
+          : "/admin/members";
+    await page.goto(
+      start === path ? path.slice(0, path.lastIndexOf("/")) || "/" : start,
+    );
+    if (isMobile && area !== "Student community")
+      await page.getByRole("button", { name: "Menu" }).press("Enter");
+    await page
+      .getByRole("navigation", { name: area })
+      .getByRole("link", { name: label, exact: true })
+      .press("Enter");
+    await expect(page).toHaveURL(path);
+  }
+});
+test("category identities survive Back and invalid categories default to All", async ({
+  page,
+}) => {
+  await page.goto("/student?category=__proto__");
+  await expect(page.locator("figure")).toHaveCount(4);
+  await page.getByRole("button", { name: "Street" }).press("Enter");
+  await expect(page.locator("figure strong")).toHaveText([
+    "Crossing Lines",
+    "Last Bus Home",
+  ]);
+  await expect(page.locator("figure small")).toHaveText([
+    "Dev Kale · Street",
+    "Tara Roy · Street",
+  ]);
+  await page.getByRole("link", { name: "Events" }).press("Enter");
+  await expect(page).toHaveURL("/student/events");
+  await page.goBack();
+  await expect(
+    page.getByRole("button", { name: "Street", pressed: true }),
+  ).toBeVisible();
+  await expect(page.locator("figure")).toHaveCount(2);
+  await page.goForward();
+  await expect(page).toHaveURL("/student/events");
+});

@@ -1,0 +1,77 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+test("unknown and private-looking URLs return 404", async ({ request }) => {
+  for (const url of ["/admin/users/42", "/api/submissions", "/student/private"])
+    expect((await request.get(url)).status()).toBe(404);
+});
+test("keyboard navigation, manual slideshow and filtering", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByText("Skip to content")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.getByLabel("Previous photograph").click();
+  await expect(page.locator(".controls")).toContainText("Into the Wind");
+  await page.getByLabel("Next photograph").click();
+  await expect(page.locator(".controls")).toContainText("First Light");
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("link", { name: "Explore", exact: true }).click();
+  await page.getByRole("button", { name: "Street" }).click();
+  await expect(page.locator("figure")).toHaveCount(2);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.locator("figure")).toHaveCount(4);
+});
+test("switch layouts, dismiss with Escape and follow local navigation", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Prototype" });
+  await trigger.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.getByText("Student community", { exact: true }).click();
+  await page.getByRole("link", { name: "Upload" }).click();
+  await expect(page.getByText(/Uploads are unavailable/)).toBeVisible();
+  await trigger.click();
+  await expect(
+    page.getByRole("navigation", { name: "Preview spaces" }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.getByText("Committee admin", { exact: true }).click();
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Committee admin" })
+    .getByText("Members")
+    .click();
+  await expect(page.getByText(/No directory/)).toBeVisible();
+});
+test("layout accessibility and media", async ({ page }, info) => {
+  for (const path of ["/", "/student", "/admin"]) {
+    await page.goto(path);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all(
+        Array.from(document.images, (img) => {
+          img.loading = "eager";
+          return img.decode();
+        }),
+      );
+    });
+    await page.screenshot({
+      path: info.outputPath(path.slice(1) || "home") + ".png",
+      fullPage: true,
+    });
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect
+      .soft(
+        violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+        path,
+      )
+      .toEqual([]);
+  }
+});

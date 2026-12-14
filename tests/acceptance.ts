@@ -1,0 +1,66 @@
+// Independent M1 contract. Do not derive these expectations from application code.
+export const expectations = [
+  ["/", "Public site", "Home", "Featured captures"],
+  ["/explore", "Public site", "Explore", "Crossing Lines"],
+  ["/contests", "Public site", "Contests", "Light & Shadow"],
+  ["/events", "Public site", "Events", "Old City Photowalk"],
+  [
+    "/about",
+    "Public site",
+    "About",
+    "Club contact details are awaiting confirmation.",
+  ],
+  ["/sign-in", "Public site", "Sign in", "Sign-in is unavailable."],
+  ["/student", "Student community", "Discover", "Last Bus Home"],
+  ["/student/contests", "Student community", "Contests", "Light & Shadow"],
+  [
+    "/student/upload",
+    "Student community",
+    "Upload",
+    "Uploads are unavailable.",
+  ],
+  ["/student/events", "Student community", "Events", "Old City Photowalk"],
+  [
+    "/student/profile",
+    "Student community",
+    "Profile",
+    "Profiles are unavailable.",
+  ],
+  ["/admin", "Committee admin", "Overview", "Contests & judging"],
+  [
+    "/admin/contests",
+    "Committee admin",
+    "Contests & judging",
+    "Contest setup and assigned judging are unavailable.",
+  ],
+  [
+    "/admin/announcements",
+    "Committee admin",
+    "Announcements",
+    "Publishing announcements is unavailable",
+  ],
+  [
+    "/admin/moderation",
+    "Committee admin",
+    "Moderation",
+    "Report review is unavailable.",
+  ],
+  [
+    "/admin/features",
+    "Committee admin",
+    "Features",
+    "Featuring photographs is unavailable",
+  ],
+  [
+    "/admin/events",
+    "Committee admin",
+    "Events",
+    "Event setup and registration management are unavailable.",
+  ],
+  [
+    "/admin/members",
+    "Committee admin",
+    "Members",
+    "Membership and role management are unavailable.",
+  ],
+] as const;

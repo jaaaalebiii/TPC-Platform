@@ -6,3 +6,7 @@ Required cases: login/unverified denial/recovery; user A cannot read/edit B priv
 Performance: agree targets after profiling; provisional pilot targets p95 feed API under 500ms on seeded staging workload excluding image transfer, usable feed on throttled mobile, test 50 concurrent browsing users and burst uploads/submissions without invariant violations. These are proposed, not measured. Review image sizes, memory, CDN/cache behavior and storage costs.
 
 Release checklist: all applicable checks pass; no unresolved critical/high security findings; manual student/committee/faculty workflows approved; backups restored in staging; rollback documented; cost and privacy policy approved; institutional accounts configured; production monitoring and support contacts ready. No live deployment on agent self-certification alone.
+
+## M1 regression contract
+
+Run [local checks](M1.md) at the Git root. Keep tests/acceptance.ts independent of route configuration. Verify 18 page contracts and navigation controls at four viewport widths. Exercise delays, stale requests, repeated failures and retry. Contrast checks sample rendered backgrounds separately from axe. Browser tests own port 3100 for the run. CI retains failure output for seven days. Use synthetic data only in traces and screenshots.
