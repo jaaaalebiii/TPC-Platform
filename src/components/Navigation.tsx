@@ -33,7 +33,12 @@ export function Disclosure({
         {label !== "Menu" && <ChevronDown size={16} />}
       </button>
       {open && (
-        <div className="pop" onClick={() => setOpen(false)}>
+        <div
+          className="pop"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a")) setOpen(false);
+          }}
+        >
           {children}
         </div>
       )}
@@ -41,12 +46,19 @@ export function Disclosure({
   );
 }
 
-export function Navigation({ area }: { area: Area }) {
+export function Navigation({
+  area,
+  signedIn,
+}: {
+  area: Area;
+  signedIn: boolean;
+}) {
   const current = usePathname();
   return (
     <nav aria-label={areas[area].label}>
       {links[area].map((item) => {
         const { href, label } = item;
+        if (href === "/sign-in" && signedIn) return null;
         const Icon = "icon" in item ? item.icon : null;
         return (
           <Link

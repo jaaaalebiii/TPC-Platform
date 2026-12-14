@@ -1,13 +1,21 @@
-import { Preview } from "@/components/Preview";
-
-const title = "Profile";
-export const metadata = { title: title + " · Student community" };
-export default function Page() {
+import Link from "next/link";
+import { ProfileForm } from "@/components/IdentityForms";
+import { ownProfile, requireAccount } from "@/server/access";
+export const metadata = { title: "Profile" };
+export default async function Page() {
+  const member = await requireAccount("student", true);
+  const profile = await ownProfile();
   return (
-    <Preview area="student" title={title}>
-      <p className="prose">
-        Profiles are unavailable. No student records are connected.
-      </p>
-    </Preview>
+    <div className="wrap space">
+      <p className="tag">Student community · {member.title}</p>
+      <h1>Profile</h1>
+      {profile && (
+        <Link className="text-link" href={`/people/${profile.username}`}>
+          View profile
+        </Link>
+      )}
+      <ProfileForm profile={profile ?? null} />
+      <small>Member ID · {member.id}</small>
+    </div>
   );
 }

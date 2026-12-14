@@ -1,5 +1,6 @@
 import { areas, type Area } from "@/routes";
-export function Preview({
+import { requireAccount } from "@/server/access";
+export async function Preview({
   area,
   title,
   children,
@@ -8,6 +9,7 @@ export function Preview({
   title: string;
   children: React.ReactNode;
 }) {
+  if (area !== "public") await requireAccount(area);
   return (
     <div className="wrap space">
       <p className="tag">{areas[area].label} · Synthetic preview</p>

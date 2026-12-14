@@ -22,10 +22,33 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run test:e2e
+      - name: Run integration and browser tests against isolated services
+        run: |
+          node scripts/local.mjs test > "$RUNNER_TEMP/tpc-stack.log" 2>&1 &
+          stack_pid=$!
+          cleanup() {
+            npm run local:stop
+            wait "$stack_pid" || true
+          }
+          trap cleanup EXIT
+          for attempt in {1..150}; do
+            if ! kill -0 "$stack_pid" 2>/dev/null; then
+              cat "$RUNNER_TEMP/tpc-stack.log"
+              exit 1
+            fi
+            if grep -q 'TPC local services ready' "$RUNNER_TEMP/tpc-stack.log"; then
+              npm run test:integration
+              npm run test:e2e
+              exit 0
+            fi
+            sleep 2
+          done
+          kill -TERM "$stack_pid" 2>/dev/null || true
+          cat "$RUNNER_TEMP/tpc-stack.log"
+          exit 1
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: browser-failures
-          path: test-results/
+          path: test-results/**/*.png
           retention-days: 7

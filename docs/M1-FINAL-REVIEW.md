@@ -1,5 +1,7 @@
 # M1 final independent verification
 
+> Historical M1 record. For the current local stack, routes, setup and verification use [M2](M2.md).
+
 14 December 2026 · Windows · **CONDITIONAL PASS**
 
 **M1 can be committed for review.** Include the root files and removal of the old nested paths together. **M2 engineering can begin locally with synthetic data.** Hold merge approval until hosted Linux CI passes on the actual commit. Eligibility and authority decisions remain open before real accounts or protected data are connected.

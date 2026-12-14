@@ -10,9 +10,15 @@ Static public previews with generated imagery let the club inspect navigation wi
 
 Consolidate the single app at the Git root. Use explicit pages and per-area layouts to allow independent caching and authorization decisions in M2. Navigation is typed against Next routes and the test contract is maintained separately. Keep synthetic records under src/fixtures and private data outside these public modules. Use stable activity identifiers, validated URL filters and decoded photo transitions. Use a directly owned Node child for browser tests to avoid shell teardown dependencies on Windows. See [verification evidence](M1-REMEDIATION.md).
 
+## 2026-12-14 - M2 decisions
+
+Product owner confirmed exact sitpune.edu.in institutional verification using six-digit email OTP, verified registration, a student default, equal administrative authority for President, Secretary and Treasurer with distinct titles, and profile visibility controlled by each member. Alumni eligibility and faculty account rules remain undecided. No special eligibility paths or claims of institutional approval.
+
+Engineering chose passwordless Supabase Auth over HTTP on an isolated local stack, one-hour non-refreshing app sessions, private-by-default profiles with campus and public options, and separate development and test clusters. These are local implementation defaults. No hosted service, deployment, real email delivery, upload or new institutional policy is authorized. M1 static account previews and the prototype switcher are superseded. See [M2](M2.md).
+
 ## Stakeholder decisions
 Confirmed: TPC name and logo; SIT Pune; about 830 group members; college-wide participation; official public website desired; students choose visibility; faculty and committee judge; club covers events; solo/team possible; college funding uncertain; use Codex for implementation with quality gates.
 
 Proposed (reversible locally): PWA/mobile-first; modular monolith; Next.js/Postgres/Supabase; private storage; campus-default posts; public opt-in; configurable blind judging; no paid services; feature-sized milestones. Do not treat these as stakeholder-approved.
 
-Open before live use: exact college email domain and alumni/faculty eligibility; institutional approval/account ownership; budget and storage provider; actual usage; rubric aggregation/ties/conflicts; role authority and succession; consent/licensing/retention/deletion; moderation escalation; image limits and HEIC support; COD meaning; event eligibility and delivery access; official brand assets. Record decision, owner, date, rationale and consequences here when resolved.
+Open before live use: alumni/faculty eligibility; institutional approval/account ownership; budget and storage provider; actual usage; rubric aggregation/ties/conflicts; role succession and authority beyond M2; consent/licensing/retention/deletion; moderation escalation; image limits and HEIC support; COD meaning; event eligibility and delivery access; official brand assets. Record decision, owner, date, rationale and consequences here when resolved.

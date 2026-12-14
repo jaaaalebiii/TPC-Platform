@@ -10,7 +10,7 @@ export const expectations = [
     "About",
     "Club contact details are awaiting confirmation.",
   ],
-  ["/sign-in", "Public site", "Sign in", "Sign-in is unavailable."],
+  ["/sign-in", "Public site", "Sign in", "Use your @sitpune.edu.in email"],
   ["/student", "Student community", "Discover", "Last Bus Home"],
   ["/student/contests", "Student community", "Contests", "Light & Shadow"],
   [
@@ -20,12 +20,7 @@ export const expectations = [
     "Uploads are unavailable.",
   ],
   ["/student/events", "Student community", "Events", "Old City Photowalk"],
-  [
-    "/student/profile",
-    "Student community",
-    "Profile",
-    "Profiles are unavailable.",
-  ],
+  ["/student/profile", "Student community", "Profile", "Edit profile"],
   ["/admin", "Committee admin", "Overview", "Contests & judging"],
   [
     "/admin/contests",
@@ -61,6 +56,6 @@ export const expectations = [
     "/admin/members",
     "Committee admin",
     "Members",
-    "Membership and role management are unavailable.",
+    "President, Secretary and Treasurer have equal access.",
   ],
 ] as const;

@@ -9,6 +9,12 @@ Capacity model: 830 potential users, not concurrent. 200 users × 10 uploads × 
 
 Environments: local, isolated preview/staging, production. Synthetic test data. CI on PRs, protected main, manual production approval, tested backups/restore and migration rollback or forward repair plan. Structured logs without secrets or sensitive metadata. Track upload failures, job backlog, errors, latency and cost. PWA service worker must not cache private data across sessions; offline writes and push are not initial requirements.
 
-## M1 implementation and M2 boundary
+## Historical M1 implementation and M2 boundary
 
 The three nested layouts share presentation. All routes currently serve public synthetic previews. Only fixture records can be sent to these client controls. For M2 introduce server-only data access where first needed, derive the actor from the verified session, authorize each resource and action close to the read or write, and deny by default. Avoid shared caching of user-specific responses. Enforce access again with PostgreSQL RLS and transaction constraints. Verify direct API and cross-owner denial with local migrations before using real data. Layouts and navigation provide no authorization.
+
+## M2 implementation
+
+All page shells consult a request-scoped server session. Public pages work anonymously. The app calls Supabase Auth's HTTP API and PostgREST directly over loopback from server-only code. It needs no database or service-role key. Account actions run on the server. React cache deduplicates per-render lookups. Data fetches bypass caches. App Router pages that display session-specific content render dynamically. No service worker is installed.
+
+src/server/access.ts verifies the provider identity and retrieves the caller's active membership via RLS. Protected layouts, page content, profile and directory operations check access. Only signed-in, onboarded office bearers may load the committee directory in the application. Roles are always read from the database. Public profile routes query the profile projection under the viewer's actual access. No institutional email is part of that projection. Sensitive writes use an atomic Postgres function. [M2](M2.md) documents process isolation and local startup.

@@ -5,7 +5,7 @@ export default defineConfig({
   workers: 2,
   timeout: 90000,
   reporter: "list",
-  use: { baseURL, trace: "retain-on-failure" },
+  use: { baseURL, trace: "off" },
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
     {

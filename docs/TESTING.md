@@ -10,3 +10,7 @@ Release checklist: all applicable checks pass; no unresolved critical/high secur
 ## M1 regression contract
 
 Run [local checks](M1.md) at the Git root. Keep tests/acceptance.ts independent of route configuration. Verify 18 page contracts and navigation controls at four viewport widths. Exercise delays, stale requests, repeated failures and retry. Contrast checks sample rendered backgrounds separately from axe. Browser tests own port 3100 for the run. CI retains failure output for seven days. Use synthetic data only in traces and screenshots.
+
+## M2 regression contract
+
+Use npm run local:test in a separate terminal. Run npm run test:integration and npm run test:e2e sequentially against that stack. See [M2 verification](M2.md). The test and development owner credentials differ. Never point these tests at a remote service. Each test identity uses a newly generated synthetic address and a real local mailbox. The role tests exercise actual SQL and PostgREST. The session and browser checks require working Supabase Auth. Browser traces are disabled to avoid retaining authorization headers and OTPs. The M1 route contract now requires real forms on implemented pages and a verified fixture for protected destinations. The prototype switcher must be absent.

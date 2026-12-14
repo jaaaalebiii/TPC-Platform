@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { asAdmin } from "./session";
 import AxeBuilder from "@axe-core/playwright";
 test("unknown and private-looking URLs return 404", async ({ request }) => {
   for (const url of ["/admin/users/42", "/api/submissions", "/student/private"])
@@ -29,7 +30,10 @@ test("switch layouts, dismiss with Escape and follow local navigation", async ({
   isMobile,
 }) => {
   await page.goto("/");
-  const trigger = page.getByRole("button", { name: "Prototype" });
+  await expect(page.getByRole("button", { name: "Prototype" })).toHaveCount(0);
+  await asAdmin(page);
+  await page.reload();
+  const trigger = page.getByRole("button", { name: "Account" });
   await trigger.press("Enter");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Escape");
@@ -40,18 +44,23 @@ test("switch layouts, dismiss with Escape and follow local navigation", async ({
   await expect(page.getByText(/Uploads are unavailable/)).toBeVisible();
   await trigger.click();
   await expect(
-    page.getByRole("navigation", { name: "Preview spaces" }),
+    page.getByRole("navigation", { name: "Account navigation" }),
   ).toBeInViewport({ ratio: 1 });
-  await page.getByText("Committee admin", { exact: true }).click();
+  await page
+    .getByRole("link", { name: "Committee admin", exact: true })
+    .click();
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
   await page
     .getByRole("navigation", { name: "Committee admin" })
     .getByText("Members")
     .click();
-  await expect(page.getByText(/No directory/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Update member" }).first(),
+  ).toBeVisible();
 });
 test("layout accessibility and media", async ({ page }, info) => {
   for (const path of ["/", "/student", "/admin"]) {
+    if (path === "/student") await asAdmin(page);
     await page.goto(path);
     await page.evaluate(async () => {
       await document.fonts.ready;

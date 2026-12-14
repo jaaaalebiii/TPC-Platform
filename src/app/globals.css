@@ -381,6 +381,7 @@ aside [aria-current] {
   .student {
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
+  .student :is(input, textarea, select),
   .student a,
   .student button {
     scroll-margin-bottom: 84px;
@@ -532,5 +533,86 @@ aside [aria-current] {
 @media (max-width: 650px) {
   .hero .wrap {
     padding-top: 96px;
+  }
+}
+
+.identity {
+  display: grid;
+  gap: 18px;
+  max-width: 38rem;
+  margin: 28px 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.identity h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+.identity label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.identity :is(input, textarea, select) {
+  background: var(--color-panel);
+  color: var(--color-paper);
+  min-height: 48px;
+  border: 1px solid #838383;
+  border-radius: 3px;
+  padding: 10px 12px;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.identity [type="checkbox"] {
+  width: 22px;
+  min-height: 22px;
+  accent-color: var(--color-accent);
+}
+.identity .confirm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+}
+.identity [role="alert"] {
+  color: #ffaaa2;
+}
+.identity button:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+.identity .cta {
+  justify-self: start;
+}
+.identity small {
+  color: #c2c1bd;
+}
+.member {
+  border-top: 1px solid var(--color-line);
+  padding: 26px 0;
+  margin-bottom: 0;
+}
+.member h2 {
+  font: 500 1.15rem/1.4 var(--font-sans);
+  letter-spacing: normal;
+}
+.pop form button {
+  padding: 0 10px;
+  color: #ffaaa2;
+}
+.text-link,
+.identity button:not(.cta) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 1050px) {
+  .member {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .member h2,
+  .member .confirm,
+  .member [role] {
+    grid-column: 1/-1;
   }
 }

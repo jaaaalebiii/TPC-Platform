@@ -5,6 +5,7 @@ export default defineConfig([
   ...next,
   ...ts,
   globalIgnores([
+    ".tpc/**",
     ".github/modernize/.runtime/**",
     "playwright-report/**",
     "test-results/**",

@@ -1,5 +1,7 @@
 # Independent M1 review remediation
 
+> Historical M1 record. For the current local stack, routes, setup and verification use [M2](M2.md).
+
 14 December 2026 • Windows • Engineering
 
 **Verdict — local M1 remediation passed.** All P0 code changes have local evidence. The remote Linux workflow and independent re-review remain external gates. The application is suitable for M2 engineering preparation, with no authorization for live data.

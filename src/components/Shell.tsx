@@ -1,18 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
-import { areas, type Area } from "@/routes";
+import { type Area } from "@/routes";
 import { Disclosure, Navigation } from "./Navigation";
 import logo from "../../branding/tpc-logo.webp";
-export function Shell({
+import { requireAccount, session } from "@/server/access";
+import { logout } from "@/server/actions";
+export async function Shell({
   area,
-
   children,
 }: {
   area: Area;
-
   children: React.ReactNode;
 }) {
-  const nav = <Navigation area={area} />;
+  const account =
+    area === "public"
+      ? await session()
+      : await requireAccount(area, area === "student");
+  const nav = <Navigation area={area} signedIn={!!account} />;
   return (
     <div className={area}>
       <header>
@@ -26,15 +30,19 @@ export function Shell({
           ) : (
             <div className="primary">{nav}</div>
           )}
-          <Disclosure label="Prototype">
-            <nav aria-label="Preview spaces">
-              {Object.values(areas).map(({ href, label }) => (
-                <Link key={href} href={href}>
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </Disclosure>
+          {account && (
+            <Disclosure label="Account">
+              <nav aria-label="Account navigation">
+                <Link href="/">Public site</Link>
+                <Link href="/student">Student community</Link>
+                <Link href="/student/profile">My profile</Link>
+                {account.admin && <Link href="/admin">Committee admin</Link>}
+              </nav>
+              <form action={logout}>
+                <button type="submit">Sign out</button>
+              </form>
+            </Disclosure>
+          )}
           {area !== "student" && (
             <div className="mobile">
               <Disclosure label="Menu">{nav}</Disclosure>

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { asAdmin } from "./session";
 import { expectations } from "../tests/acceptance";
 
 test("each documented route has its own content, headings, navigation and accessible layout", async ({
@@ -13,6 +14,7 @@ test("each documented route has its own content, headings, navigation and access
   });
   for (const [path, area, label, content] of expectations) {
     await test.step(path, async () => {
+      if (path === "/student") await asAdmin(page);
       expect((await page.goto(path))?.status()).toBe(200);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(
@@ -20,8 +22,24 @@ test("each documented route has its own content, headings, navigation and access
       ).toHaveAccessibleName(path === "/" ? /The Photography\s*Club\./ : label);
       await expect(page.locator("main")).toContainText(content);
       await expect(page.getByText(/Synthetic data/)).toBeVisible();
-      await expect(page.locator("form,input,textarea")).toHaveCount(0);
-      if (path !== "/")
+      if (path === "/sign-in")
+        await expect(page.getByLabel("Institutional email")).toBeVisible();
+      else if (path === "/student/profile")
+        await expect(
+          page.getByRole("button", { name: "Save profile" }),
+        ).toBeVisible();
+      else if (path === "/admin/members")
+        await expect(
+          page.getByRole("button", { name: "Update member" }).first(),
+        ).toBeVisible();
+      else await expect(page.locator("form,input,textarea")).toHaveCount(0);
+      if (path === "/student/profile" || path === "/admin/members")
+        await expect(page.locator("main .tag")).toContainText(area);
+      else if (path === "/sign-in")
+        await expect(page.locator("main .tag")).toHaveText(
+          /Institutional access/,
+        );
+      else if (path !== "/")
         await expect(page.locator("main .tag")).toContainText(
           area + " · Synthetic preview",
         );
@@ -64,6 +82,7 @@ test("all menu destinations can be reached using Enter", async ({
   isMobile,
 }) => {
   for (const [path, area, label] of expectations) {
+    if (path === "/student") await asAdmin(page);
     const start =
       area === "Public site"
         ? "/about"
@@ -85,6 +104,7 @@ test("all menu destinations can be reached using Enter", async ({
 test("category identities survive Back and invalid categories default to All", async ({
   page,
 }) => {
+  await asAdmin(page);
   await page.goto("/student?category=__proto__");
   await expect(page.locator("figure")).toHaveCount(4);
   await page.getByRole("button", { name: "Street" }).press("Enter");

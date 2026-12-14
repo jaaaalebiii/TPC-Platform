@@ -1,3 +1,4 @@
+import { testAdmin } from "../scripts/synthetic.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { once } from "node:events";
@@ -14,6 +15,7 @@ export default async function start(config: FullConfig) {
   await once(probe, "listening");
   probe.close();
   await once(probe, "close");
+  const admin = await testAdmin();
   const child = spawn(
     process.execPath,
     [
@@ -24,7 +26,7 @@ export default async function start(config: FullConfig) {
       "-p",
       url.port,
     ],
-    { stdio: "inherit" },
+    { stdio: "inherit", env: { ...process.env, TPC_APP_ORIGIN: url.origin } },
   );
   const stopped = once(child, "exit");
   async function stop() {
@@ -40,6 +42,7 @@ export default async function start(config: FullConfig) {
       }).catch(() => null);
       if (response?.ok) {
         await response.body?.cancel();
+        process.env.TPC_TEST_ACCESS = admin.token;
         return stop;
       }
       await pause(150);
