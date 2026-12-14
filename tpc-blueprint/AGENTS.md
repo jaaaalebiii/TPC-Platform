@@ -1,0 +1,12 @@
+# Agent engineering contract
+Read README and all docs before implementation. Treat confirmed requirements as binding and proposals as provisional. Work autonomously within the requested milestone: plan, implement complete vertical slices, test, fix and document. Do not ask for routine implementation approvals. Escalate only consequential policy, cost, destructive data or scope decisions. Use conservative reversible defaults locally.
+
+- Inspect existing code and git status; preserve unrelated changes. Do not commit, push, merge or deploy without authorization.
+- Keep a modular monolith, strict TypeScript, consistent components, versioned migrations and reproducible setup. Pin dependencies; verify current official documentation and compatibility. Avoid needless dependencies.
+- Enforce authorization server-side and database policies where applicable; deny by default. No client-only permission checks. Never expose service credentials, private submissions or GPS metadata.
+- Validate inputs and file contents; implement quotas, rate limits, pagination, loading, empty, error and retry states. No fake buttons, hardcoded production identities, dummy persistence or silent failures. Seed fixtures explicitly marked as synthetic.
+- Run baseline checks before modifications when available. Add tests for success, failures, adversarial access and regressions. Do not weaken assertions, skip required checks or hide failures. Use real local database integration tests for access controls.
+- Run lint, typecheck, unit, integration, E2E, migration and build checks as applicable. Report exact commands, outcomes and untested areas. Never claim a check passed if it was not run.
+- Keep credentials in environment variables; provide .env.example with placeholders only. Never use production data or credentials in local/preview tests.
+- Do not perform destructive migrations, buy services, change privacy policy or deploy without explicit approval. Maintain accessibility, responsive layouts and keyboard navigation.
+- Update docs and decision log. At milestone end report files, actual working workflows, tests, screenshots if available, risks, manual verification steps and rollback instructions. Stop at the milestone boundary, not after each small task.
