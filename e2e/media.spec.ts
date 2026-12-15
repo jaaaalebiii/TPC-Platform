@@ -83,10 +83,17 @@ test("failed slides preserve the last frame through repeated failure and retry",
   await expect(hero.getByRole("alert")).toHaveCount(0);
 });
 test("gallery recovery retains frame size", async ({ page }) => {
+  const frame = page
+    .locator("figure")
+    .filter({ hasText: "Crossing Lines" })
+    .locator(".print");
+  await page.goto("/explore");
+  await expect(frame.getByRole("img")).toBeVisible();
+  const original = await frame.getByRole("img").getAttribute("src");
+  expect(original).toMatch(/^\/media\/.+\/large$/);
   await page.route(
     (url) =>
-      url.pathname === "/_next/image" &&
-      url.searchParams.get("url") === "/demo/crossing.webp",
+      url.pathname.startsWith("/media/") && !url.searchParams.has("retry"),
     (route) => route.abort(),
   );
   await page.goto("/explore");
@@ -94,20 +101,16 @@ test("gallery recovery retains frame size", async ({ page }) => {
   await expect(
     page.getByRole("group", { name: "Filter photos" }),
   ).toBeVisible();
-  const frame = page
-    .locator("figure")
-    .filter({ hasText: "Crossing Lines" })
-    .locator(".print");
   await frame.scrollIntoViewIfNeeded();
   await expect(frame.getByRole("alert")).toContainText(
-    "Could not load Crossing Lines",
+    "Could not load this photograph",
   );
   const height = await frame.evaluate((el) => el.clientHeight);
   await frame.getByRole("button", { name: "Retry" }).press("Enter");
   await expect(frame.getByRole("img")).toBeVisible();
-  await expect(frame.getByRole("img")).toHaveJSProperty(
+  await expect(frame.getByRole("img")).toHaveAttribute(
     "src",
-    new URL("/demo/crossing.webp?retry=1", page.url()).href,
+    original + "?retry=1",
   );
   await expect(frame.getByRole("status")).toHaveCount(0);
   expect(

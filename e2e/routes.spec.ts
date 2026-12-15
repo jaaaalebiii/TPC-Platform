@@ -32,6 +32,8 @@ test("each documented route has its own content, headings, navigation and access
         await expect(
           page.getByRole("button", { name: "Update member" }).first(),
         ).toBeVisible();
+      else if (path === "/student/upload")
+        await expect(page.getByLabel("Photographs")).toBeVisible();
       else await expect(page.locator("form,input,textarea")).toHaveCount(0);
       if (path === "/student/profile" || path === "/admin/members")
         await expect(page.locator("main .tag")).toContainText(area);
@@ -41,7 +43,10 @@ test("each documented route has its own content, headings, navigation and access
         );
       else if (path !== "/")
         await expect(page.locator("main .tag")).toContainText(
-          area + " · Synthetic preview",
+          area +
+            (["/student", "/student/upload", "/explore"].includes(path)
+              ? " · Photography"
+              : " · Synthetic preview"),
         );
       await page.evaluate(() => document.fonts.ready);
       expect(
@@ -106,23 +111,43 @@ test("category identities survive Back and invalid categories default to All", a
 }) => {
   await asAdmin(page);
   await page.goto("/student?category=__proto__");
-  await expect(page.locator("figure")).toHaveCount(4);
-  await page.getByRole("button", { name: "Street" }).press("Enter");
-  await expect(page.locator("figure strong")).toHaveText([
+  for (const title of [
+    "First Light",
     "Crossing Lines",
     "Last Bus Home",
-  ]);
-  await expect(page.locator("figure small")).toHaveText([
-    "Dev Kale · Street",
-    "Tara Roy · Street",
-  ]);
+    "Into the Wind",
+  ])
+    await expect(
+      page.getByRole("link", { name: title, exact: true }),
+    ).toBeVisible();
+  await page.getByRole("link", { name: /^street$/i }).press("Enter");
+  for (const title of ["Crossing Lines", "Last Bus Home"])
+    await expect(
+      page
+        .locator("figure")
+        .filter({ has: page.getByRole("link", { name: title, exact: true }) })
+        .locator("small"),
+    ).toContainText("street");
+  await expect(
+    page.getByRole("link", { name: "First Light", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Into the Wind", exact: true }),
+  ).toHaveCount(0);
   await page.getByRole("link", { name: "Events" }).press("Enter");
   await expect(page).toHaveURL("/student/events");
   await page.goBack();
   await expect(
-    page.getByRole("button", { name: "Street", pressed: true }),
+    page
+      .getByRole("link", { name: /^street$/i })
+      .and(page.locator('[aria-current="true"]')),
   ).toBeVisible();
-  await expect(page.locator("figure")).toHaveCount(2);
+  await expect(
+    page.getByRole("link", { name: "First Light", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Crossing Lines", exact: true }),
+  ).toBeVisible();
   await page.goForward();
   await expect(page).toHaveURL("/student/events");
 });

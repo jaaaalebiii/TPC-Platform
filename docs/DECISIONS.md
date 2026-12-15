@@ -16,6 +16,12 @@ Product owner confirmed exact sitpune.edu.in institutional verification using si
 
 Engineering chose passwordless Supabase Auth over HTTP on an isolated local stack, one-hour non-refreshing app sessions, private-by-default profiles with campus and public options, and separate development and test clusters. These are local implementation defaults. No hosted service, deployment, real email delivery, upload or new institutional policy is authorized. M1 static account previews and the prototype switcher are superseded. See [M2](M2.md).
 
+## 2026-12-15 - M3 decisions
+
+Use private filesystem objects behind an adapter for isolated local development. Check current visibility on every media request. Publish only decoded and optimized still JPEG, PNG and WebP variants. Default new posts to campus visibility. See [M3](M3.md) for quota accounting, cleanup and revocation limits.
+
+The review remediation disables framework image optimization and keeps permanent permalink IDs independent of owner-scoped upload operations. See [M3 review remediation](M3-REMEDIATION.md).
+
 ## Stakeholder decisions
 Confirmed: TPC name and logo; SIT Pune; about 830 group members; college-wide participation; official public website desired; students choose visibility; faculty and committee judge; club covers events; solo/team possible; college funding uncertain; use Codex for implementation with quality gates.
 

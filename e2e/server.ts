@@ -4,6 +4,7 @@ import { createServer } from "node:net";
 import { once } from "node:events";
 import { setTimeout as pause } from "node:timers/promises";
 import type { FullConfig } from "@playwright/test";
+import { seedPhotos } from "./photo-fixtures";
 
 // Own the Next process directly. Windows shell wrappers can outlive Playwright.
 export default async function start(config: FullConfig) {
@@ -26,7 +27,10 @@ export default async function start(config: FullConfig) {
       "-p",
       url.port,
     ],
-    { stdio: "inherit", env: { ...process.env, TPC_APP_ORIGIN: url.origin } },
+    {
+      stdio: "inherit",
+      env: { ...process.env, TPC_APP_ORIGIN: url.origin, TPC_MEDIA_TEST: "1" },
+    },
   );
   const stopped = once(child, "exit");
   async function stop() {
@@ -42,6 +46,7 @@ export default async function start(config: FullConfig) {
       }).catch(() => null);
       if (response?.ok) {
         await response.body?.cancel();
+        await seedPhotos(url.origin, admin);
         process.env.TPC_TEST_ACCESS = admin.token;
         return stop;
       }

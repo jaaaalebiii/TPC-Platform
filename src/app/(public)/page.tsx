@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/Hero";
-import { Featured } from "@/components/Gallery";
+import { feed } from "@/server/photo-data";
+import { PostCard } from "@/components/PhotoFeed";
 import { Programme } from "@/components/Programme";
-export default function Home() {
+export default async function Home() {
+  const { posts } = await feed({}, { publicOnly: true });
   return (
     <>
       <Hero />
@@ -16,7 +18,15 @@ export default function Home() {
             View all <ArrowUpRight size={18} />
           </Link>
         </div>
-        <Featured />
+        {posts.length ? (
+          <div className="prints">
+            {posts.slice(0, 3).map((post) => (
+              <PostCard key={post.id} post={post} signedIn={false} />
+            ))}
+          </div>
+        ) : (
+          <p className="note">No public photographs yet.</p>
+        )}
         <h2>
           Club <em>calendar</em>
         </h2>

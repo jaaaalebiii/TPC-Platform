@@ -20,10 +20,19 @@ test("keyboard navigation, manual slideshow and filtering", async ({
   await expect(page.locator(".controls")).toContainText("First Light");
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Explore", exact: true }).click();
-  await page.getByRole("button", { name: "Street" }).click();
-  await expect(page.locator("figure")).toHaveCount(2);
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page.locator("figure")).toHaveCount(4);
+  await page.getByRole("link", { name: /^street$/i }).click();
+  await expect(
+    page.locator("figure").filter({ hasText: /Crossing Lines|Last Bus Home/ }),
+  ).toHaveCount(2);
+  await expect(
+    page.getByRole("link", { name: "First Light", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "All", exact: true }).click();
+  await expect(
+    page.locator("figure").filter({
+      hasText: /First Light|Crossing Lines|Last Bus Home|Into the Wind/,
+    }),
+  ).toHaveCount(4);
 });
 test("switch layouts, dismiss with Escape and follow local navigation", async ({
   page,
@@ -41,7 +50,11 @@ test("switch layouts, dismiss with Escape and follow local navigation", async ({
   await trigger.click();
   await page.getByText("Student community", { exact: true }).click();
   await page.getByRole("link", { name: "Upload" }).click();
-  await expect(page.getByText(/Uploads are unavailable/)).toBeVisible();
+  await expect(page).toHaveURL("/student/upload");
+  await expect(page.getByLabel("Photographs")).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Publish photographs" }),
+  ).toBeVisible();
   await trigger.click();
   await expect(
     page.getByRole("navigation", { name: "Account navigation" }),

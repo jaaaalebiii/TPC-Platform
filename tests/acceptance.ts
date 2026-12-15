@@ -13,12 +13,7 @@ export const expectations = [
   ["/sign-in", "Public site", "Sign in", "Use your @sitpune.edu.in email"],
   ["/student", "Student community", "Discover", "Last Bus Home"],
   ["/student/contests", "Student community", "Contests", "Light & Shadow"],
-  [
-    "/student/upload",
-    "Student community",
-    "Upload",
-    "Uploads are unavailable.",
-  ],
+  ["/student/upload", "Student community", "Upload", "Publish photographs"],
   ["/student/events", "Student community", "Events", "Old City Photowalk"],
   ["/student/profile", "Student community", "Profile", "Edit profile"],
   ["/admin", "Committee admin", "Overview", "Contests & judging"],

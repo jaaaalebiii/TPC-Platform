@@ -1,10 +1,15 @@
 import { visibleProfile } from "@/server/access";
 import { notFound } from "next/navigation";
+import { PhotoFeed } from "@/components/PhotoFeed";
+import type { Query } from "@/server/photo-data";
+import type { Route } from "next";
 export const metadata = { title: "Photographer" };
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ username: string }>;
+  searchParams: Promise<Query>;
 }) {
   const person = await visibleProfile((await params).username);
   if (!person) notFound();
@@ -41,6 +46,12 @@ export default async function Page({
           )}
         </div>
       </div>
+      <h2>Portfolio</h2>
+      <PhotoFeed
+        base={`/people/${person.username}` as Route}
+        query={await searchParams}
+        username={person.username}
+      />
     </div>
   );
 }

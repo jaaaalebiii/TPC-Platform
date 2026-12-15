@@ -1,5 +1,5 @@
 # Agent engineering contract
-Read README and all docs before implementation. Treat confirmed requirements as binding and proposals as provisional. Work autonomously within the requested milestone: plan, implement complete vertical slices, test, fix and document. Do not ask for routine implementation approvals. Escalate only consequential policy, cost, destructive data or scope decisions. Use conservative reversible defaults locally.
+Read AGENTS.md and the documentation relevant to the current task before implementation. Treat confirmed requirements as binding and proposals as provisional. Work autonomously within the requested milestone: plan, implement complete vertical slices, test, fix and document. Do not ask for routine implementation approvals. Escalate only consequential policy, cost, destructive data or scope decisions. Use conservative reversible defaults locally.
 
 - Inspect existing code and git status; preserve unrelated changes. Do not commit, push, merge or deploy without authorization.
 - Keep a modular monolith, strict TypeScript, consistent components, versioned migrations and reproducible setup. Pin dependencies; verify current official documentation and compatibility. Avoid needless dependencies.
@@ -10,6 +10,25 @@ Read README and all docs before implementation. Treat confirmed requirements as 
 - Keep credentials in environment variables; provide .env.example with placeholders only. Never use production data or credentials in local/preview tests.
 - Do not perform destructive migrations, buy services, change privacy policy or deploy without explicit approval. Maintain accessibility, responsive layouts and keyboard navigation.
 - Update docs and decision log. At milestone end report files, actual working workflows, tests, screenshots if available, risks, manual verification steps and rollback instructions. Stop at the milestone boundary, not after each small task.
+
+## Resource Efficiency
+
+- Read AGENTS.md and only documentation relevant to the current task.
+- Inspect relevant files and Git diffs rather than repeatedly scanning the entire repository.
+- Reuse existing implementations and verified results where the code has not changed.
+- Run targeted tests during iterative development.
+- Run the full applicable regression suite at milestone completion.
+- Avoid repeatedly rebuilding unchanged application code.
+- Batch related edits and verification commands where practical.
+- Avoid unnecessary web searches for established information available in the repository.
+- Do not generate lengthy implementation plans for routine tasks.
+- Do not produce redundant documentation or repeat existing technical explanations.
+- Keep progress updates concise.
+- Limit final chat reports to 150–200 words.
+- Use detailed documentation only for significant architectural decisions, security findings and reproducibility requirements.
+- Focus independent reviews on changed code, affected dependencies and relevant security boundaries.
+
+Never sacrifice correctness, security, meaningful test coverage or honest reporting to reduce resource consumption.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

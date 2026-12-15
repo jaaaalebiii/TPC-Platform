@@ -1,13 +1,14 @@
 import { Preview } from "@/components/Preview";
+import { UploadPhotos } from "@/components/PhotoEditor";
+import { requireAccount } from "@/server/access";
 
 const title = "Upload";
 export const metadata = { title: title + " · Student community" };
-export default function Page() {
+export default async function Page() {
+  const { id } = await requireAccount("student");
   return (
-    <Preview area="student" title={title}>
-      <p className="prose">
-        Uploads are unavailable. No files can be submitted in this preview.
-      </p>
+    <Preview area="student" title={title} live>
+      <UploadPhotos key={id} account={id} />
     </Preview>
   );
 }

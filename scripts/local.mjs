@@ -114,12 +114,40 @@ commit;`);
     await db.query("commit");
     console.log("Migrated", file);
   }
+  const mediaPath = test ? ".tpc/media-test.json" : ".tpc/media-local.json";
+  if (!fs.existsSync(mediaPath))
+    fs.writeFileSync(mediaPath, JSON.stringify({ password: key() }), {
+      mode: 0o600,
+      flag: "wx",
+    });
+  const { password } = JSON.parse(fs.readFileSync(mediaPath, "utf8"));
+  if (!/^[a-f0-9]{64}$/.test(password))
+    throw Error("Invalid media worker configuration");
+  await db.query(`alter role tpc_photo_worker password '${password}'`);
+  if (process.env.TPC_PHOTO_QUOTA_BYTES !== undefined) {
+    const bytes = Number(process.env.TPC_PHOTO_QUOTA_BYTES);
+    if (!Number.isSafeInteger(bytes) || bytes < 5242880)
+      throw Error("TPC_PHOTO_QUOTA_BYTES must be at least 5242880");
+    await db.query("update internal.photo_limits set quota_bytes=$1", [bytes]);
+  }
   await db.end();
   send("rest");
   await waitFor(() => check("55431/health"), "Supabase Auth");
   await waitFor(() => check("55433/"), "PostgREST");
   await waitFor(() => check("55434/api/v1/messages"), "Mailpit");
   fs.rmSync(".tpc/stop", { force: true });
+  if (test) process.env.TPC_MEDIA_TEST = "1";
+  const { collectPhotos } = await import("../src/server/photo-storage.mjs");
+  let lastCleanup = 0;
+  const cleanup = () => {
+    lastCleanup = Date.now();
+    void collectPhotos().catch(() =>
+      console.error(
+        "Photo cleanup failed. Retry with npm run local:photos:cleanup.",
+      ),
+    );
+  };
+  cleanup();
   console.log("TPC local services ready. Mailpit http://127.0.0.1:55434");
   const stop = () => {
     clearInterval(timer);
@@ -127,6 +155,7 @@ commit;`);
   };
   const timer = setInterval(() => {
     if (fs.existsSync(".tpc/stop") || child.exitCode !== null) stop();
+    else if (Date.now() - lastCleanup > 900_000) cleanup();
   }, 1000);
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
