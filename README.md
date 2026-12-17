@@ -5,4 +5,6 @@ M2 adds institutional email codes, profiles and committee membership management.
 
 M3 adds the photography feed, portfolios and uploads with private local object storage. See [M3 setup, verification and rollback](docs/M3.md), [M2 identity and security](docs/M2.md) and [M1 remediation](docs/M1-REMEDIATION.md). Read `AGENTS.md` before contributing. The logo is supplied by the club secretary. Confirm permission before public deployment.
 
+See [M4 competition management](docs/M4.md) for contest setup, private submissions, assigned judging and publishing results.
+
 Documents: PRD (scope), ARCHITECTURE (proposed implementation), DATABASE (logical model), DESIGN_SYSTEM (visual direction), SECURITY (policy), TESTING (quality gates), ROADMAP (delivery), DECISIONS (open questions). If these conflict, stop and document the discrepancy; do not silently invent policy.

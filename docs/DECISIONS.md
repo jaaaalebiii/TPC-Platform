@@ -22,6 +22,10 @@ Use private filesystem objects behind an adapter for isolated local development.
 
 The review remediation disables framework image optimization and keeps permanent permalink IDs independent of owner-scoped upload operations. See [M3 review remediation](M3-REMEDIATION.md).
 
+## 2026-12-16 - M4 decisions
+
+Use explicit contest assignments, blind judging by default, complete equal-weight judge scorecards, an audited order for tied entries and a private original store. Keep consent separate from participation and protect published ranking snapshots. These local engineering defaults leave institutional eligibility and retention open. See [M4](M4.md).
+
 ## Stakeholder decisions
 Confirmed: TPC name and logo; SIT Pune; about 830 group members; college-wide participation; official public website desired; students choose visibility; faculty and committee judge; club covers events; solo/team possible; college funding uncertain; use Codex for implementation with quality gates.
 

@@ -13,7 +13,7 @@
     "start": "next start -H 127.0.0.1",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run tests",
+    "test": "vitest run --dir tests",
     "test:e2e": "playwright test",
     "local:start": "node scripts/local.mjs",
     "local:stop": "node scripts/local.mjs stop",

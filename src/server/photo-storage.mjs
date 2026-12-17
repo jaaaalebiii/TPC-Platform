@@ -10,13 +10,19 @@ import { join } from "node:path";
 import pg from "pg";
 
 export const variants = { small: 400, medium: 1000, large: 2400 };
+const extensions = {
+  small: "webp",
+  medium: "webp",
+  large: "webp",
+  original: "bin",
+};
 const namespace = process.env.TPC_MEDIA_TEST === "1" ? "test" : "local";
 const root = join(process.cwd(), ".tpc", "objects-" + namespace);
 const keyPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 function filename(key, variant) {
-  if (!keyPattern.test(key) || !Object.hasOwn(variants, variant))
+  if (!keyPattern.test(key) || !Object.hasOwn(extensions, variant))
     throw Error("Invalid object key");
-  return key + "." + variant + ".webp";
+  return key + "." + variant + "." + extensions[variant];
 }
 // Only the application and local maintenance process have filesystem access.
 // Each processing lease owns a fresh immutable set of object keys.
@@ -48,8 +54,8 @@ export const objects = {
       const [key, variant, extension] = name.split(".");
       if (
         !keyPattern.test(key) ||
-        !Object.hasOwn(variants, variant) ||
-        extension !== "webp" ||
+        !Object.hasOwn(extensions, variant) ||
+        extension !== extensions[variant] ||
         name !== filename(key, variant)
       )
         continue;
@@ -93,35 +99,70 @@ export async function persistPhotoAttempt(
   metadata,
   { store = objects, query = queryWorker } = {},
 ) {
+  return persistAttempt(id, key, output, {
+    names: Object.keys(variants),
+    store,
+    query,
+    release: "photo_release",
+    finish: (width, height) =>
+      query("select internal.photo_finish($1,$2,$3,$4,$5) as saved", [
+        id,
+        key,
+        width,
+        height,
+        metadata,
+      ]),
+  });
+}
+export async function persistContestAttempt(
+  id,
+  key,
+  output,
+  { store = objects, query = queryWorker } = {},
+) {
+  return persistAttempt(id, key, output, {
+    names: ["large", "original"],
+    store,
+    query,
+    release: "contest_release",
+    finish: (width, height) =>
+      query("select internal.contest_finish($1,$2,$3,$4) as saved", [
+        id,
+        key,
+        width,
+        height,
+      ]),
+  });
+}
+async function persistAttempt(
+  id,
+  key,
+  output,
+  { names, store, query, release, finish },
+) {
   let saved = false;
   try {
     let width, height;
     const written = new Set();
     for await (const entry of output) {
-      if (written.has(entry.variant)) throw Error("Duplicate image variant");
+      if (written.has(entry.variant) || !names.includes(entry.variant))
+        throw Error("Unexpected image variant");
       await store.put(key, entry.variant, entry.bytes);
       written.add(entry.variant);
       width = entry.width;
       height = entry.height;
     }
-    if (written.size !== Object.keys(variants).length)
-      throw Error("Missing image variants");
+    if (written.size !== names.length) throw Error("Missing image variants");
     const {
       rows: [result],
-    } = await query("select internal.photo_finish($1,$2,$3,$4,$5) as saved", [
-      id,
-      key,
-      width,
-      height,
-      metadata,
-    ]);
+    } = await finish(width, height);
     saved = result?.saved === true;
     return saved;
   } finally {
     if (!saved) {
       // A failed response may follow a successful commit. Only remove keys
       // PostgreSQL confirms are no longer referenced by a lease or ready row.
-      await query("select internal.photo_release($1,$2)", [id, key]).catch(
+      await query("select internal." + release + "($1,$2)", [id, key]).catch(
         () => {},
       );
       const unused = await query(
@@ -130,7 +171,7 @@ export async function persistPhotoAttempt(
       ).catch(() => null);
       if (unused?.rows.some((row) => row.key === key))
         await Promise.allSettled(
-          Object.keys(variants).map((variant) => store.remove(key, variant)),
+          names.map((variant) => store.remove(key, variant)),
         );
     }
   }
@@ -138,7 +179,9 @@ export async function persistPhotoAttempt(
 export async function collectPhotos(now = Date.now()) {
   const {
     rows: [{ count: drafts }],
-  } = await queryWorker("select internal.photo_reap() as count");
+  } = await queryWorker(
+    "select internal.photo_reap()+internal.contest_reap() as count",
+  );
   const old = await objects.old(now - 10 * 60_000);
   let removed = 0;
   for (let i = 0; i < old.length; i += 100) {

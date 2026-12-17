@@ -2,10 +2,10 @@ import { requireActionOrigin } from "@/server/action-origin";
 import { ownProfile, session } from "@/server/access";
 import { photoRequest } from "@/server/photo-data";
 import { processPhoto } from "@/server/photo-processing";
+import { processingSlot } from "@/server/image-slots";
 import { isUuid } from "@/photography";
 
 export const dynamic = "force-dynamic";
-let processing = 0;
 const reply = (status: number, message: string) =>
   Response.json(
     { message },
@@ -25,9 +25,8 @@ export async function PUT(
     return reply(401, "Sign in and complete your profile.");
   const { post, image } = await params;
   if (!isUuid(post) || !isUuid(image)) return reply(400, "Invalid upload.");
-  if (processing >= 2)
-    return reply(429, "Image processor is busy. Retry shortly.");
-  processing++;
+  const release = processingSlot();
+  if (!release) return reply(429, "Image processor is busy. Retry shortly.");
   try {
     const claim = await photoRequest(
       "photo_claim",
@@ -61,6 +60,6 @@ export async function PUT(
   } catch {
     return reply(503, "Image processor is unavailable. Retry shortly.");
   } finally {
-    processing--;
+    release();
   }
 }

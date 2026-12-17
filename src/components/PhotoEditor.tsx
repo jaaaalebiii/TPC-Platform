@@ -6,6 +6,7 @@ import { categories, scopes, isUuid, type UploadState } from "@/photography";
 import { validateSelection } from "./photo-selection";
 import type { Post } from "@/server/photo-data";
 import { photoMutation, photoUploads } from "./photo-client";
+import { sendImage } from "./send-image";
 
 const scopeText = {
   campus: "Campus only",
@@ -54,47 +55,6 @@ export function PhotoFields({
     </fieldset>
   );
 }
-function sendPhoto(
-  id: string,
-  image: string,
-  file: File,
-  signal: AbortSignal,
-  progress: (pct: number) => void,
-) {
-  return new Promise<void>((resolve, reject) => {
-    const req = new XMLHttpRequest();
-    if (signal.aborted) {
-      reject(new DOMException("Cancelled", "AbortError"));
-      return;
-    }
-    const abort = () => req.abort();
-    req.open("PUT", `/api/photography/upload/${id}/${image}`);
-    req.timeout = 135_000;
-    req.setRequestHeader("Content-Type", "application/octet-stream");
-    req.upload.onprogress = (event) => {
-      if (event.lengthComputable)
-        progress(Math.round((event.loaded / event.total) * 100));
-    };
-    req.onload = () => {
-      if (req.status >= 200 && req.status < 300) {
-        resolve();
-        return;
-      }
-      let message = "Could not upload this photograph.";
-      try {
-        message = JSON.parse(req.responseText).message ?? message;
-      } catch {}
-      reject(Error(message));
-    };
-    req.ontimeout = req.onerror = () =>
-      reject(Error("Upload interrupted. Retry this photograph."));
-    req.onabort = () => reject(new DOMException("Cancelled", "AbortError"));
-    req.onloadend = () => signal.removeEventListener("abort", abort);
-    signal.addEventListener("abort", abort, { once: true });
-    req.send(file);
-  });
-}
-
 type Selection = { file: File; hash: string; url: string };
 type PendingUpload = UploadState | { operation: string; state: "pending" };
 const notice = (reason: unknown) =>
@@ -268,9 +228,8 @@ export function UploadPhotos({ account }: { account: string }) {
         );
         const selected = selection[index];
         if (!selected) throw Error("Reselect the original photographs.");
-        await sendPhoto(
-          state.id,
-          image.id,
+        await sendImage(
+          `/api/photography/upload/${state.id}/${image.id}`,
           selected.file,
           abort.signal,
           (pct) => {

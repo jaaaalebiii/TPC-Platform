@@ -34,7 +34,13 @@ test("each documented route has its own content, headings, navigation and access
         ).toBeVisible();
       else if (path === "/student/upload")
         await expect(page.getByLabel("Photographs")).toBeVisible();
-      else await expect(page.locator("form,input,textarea")).toHaveCount(0);
+      else if (path === "/admin/contests") {
+        await expect(
+          page.getByText("Create a competition", { exact: true }),
+        ).toBeVisible();
+        await page.getByText("Create a competition", { exact: true }).click();
+        await expect(page.getByLabel("Use blind judging")).toBeChecked();
+      } else await expect(page.locator("form,input,textarea")).toHaveCount(0);
       if (path === "/student/profile" || path === "/admin/members")
         await expect(page.locator("main .tag")).toContainText(area);
       else if (path === "/sign-in")
@@ -46,7 +52,9 @@ test("each documented route has its own content, headings, navigation and access
           area +
             (["/student", "/student/upload", "/explore"].includes(path)
               ? " · Photography"
-              : " · Synthetic preview"),
+              : path.endsWith("/contests")
+                ? " · Contests"
+                : " · Synthetic preview"),
         );
       await page.evaluate(() => document.fonts.ready);
       expect(
@@ -54,7 +62,7 @@ test("each documented route has its own content, headings, navigation and access
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      if (path.endsWith("/events") || path.endsWith("/contests")) {
+      if (path.endsWith("/events")) {
         if (!path.startsWith("/admin"))
           await expect(page.locator("article h2")).toHaveText(content);
       }

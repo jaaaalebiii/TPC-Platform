@@ -2,7 +2,12 @@
 export const expectations = [
   ["/", "Public site", "Home", "Featured captures"],
   ["/explore", "Public site", "Explore", "Crossing Lines"],
-  ["/contests", "Public site", "Contests", "Light & Shadow"],
+  [
+    "/contests",
+    "Public site",
+    "Contests",
+    "Browse scheduled competitions and published results.",
+  ],
   ["/events", "Public site", "Events", "Old City Photowalk"],
   [
     "/about",
@@ -12,7 +17,12 @@ export const expectations = [
   ],
   ["/sign-in", "Public site", "Sign in", "Use your @sitpune.edu.in email"],
   ["/student", "Student community", "Discover", "Last Bus Home"],
-  ["/student/contests", "Student community", "Contests", "Light & Shadow"],
+  [
+    "/student/contests",
+    "Student community",
+    "Contests",
+    "Contest history and entries",
+  ],
   ["/student/upload", "Student community", "Upload", "Publish photographs"],
   ["/student/events", "Student community", "Events", "Old City Photowalk"],
   ["/student/profile", "Student community", "Profile", "Edit profile"],
@@ -21,7 +31,7 @@ export const expectations = [
     "/admin/contests",
     "Committee admin",
     "Contests & judging",
-    "Contest setup and assigned judging are unavailable.",
+    "Manage competitions, assigned judges and result publication.",
   ],
   [
     "/admin/announcements",

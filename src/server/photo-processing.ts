@@ -5,6 +5,7 @@ import exifr from "exifr";
 import { imageLimit } from "@/photography";
 import {
   persistPhotoAttempt,
+  persistContestAttempt,
   variants,
   type Variant,
 } from "./photo-storage.mjs";
@@ -13,12 +14,7 @@ class InvalidImage extends Error {}
 const maxPixels = 24_000_000;
 const objectBudget = 5 * 1024 * 1024;
 const keys = ["ISO", "FNumber", "ExposureTime", "FocalLength"] as const;
-async function* encodePhoto(
-  request: Request,
-  size: number,
-  hash: string,
-  metadata: Record<string, number>,
-) {
+async function validatedPhoto(request: Request, size: number, hash: string) {
   if (!request.body || size < 1 || size > imageLimit)
     throw new InvalidImage("Invalid image size.");
   const reader = request.body.getReader();
@@ -73,6 +69,16 @@ async function* encodePhoto(
     throw new InvalidImage(
       "Use a still JPEG, PNG or WebP up to 24 megapixels and 10,000 pixels per side.",
     );
+  return { source, bytes, header };
+}
+
+async function* encodePhoto(
+  request: Request,
+  size: number,
+  hash: string,
+  metadata: Record<string, number>,
+) {
+  const { source, bytes, header } = await validatedPhoto(request, size, hash);
   if (header.exif && header.exif.length <= 131072) {
     const tags: Record<string, unknown> | undefined = await exifr
       .parse(bytes, {
@@ -158,4 +164,62 @@ export async function processPhoto(
     };
   }
   return { status: 200, message: "Image ready." };
+}
+
+async function* encodeContest(request: Request, size: number, hash: string) {
+  const { source, bytes } = await validatedPhoto(request, size, hash);
+  const output = await source
+    .autoOrient()
+    .resize({
+      width: variants.large,
+      height: variants.large,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 90, effort: 4 })
+    .toBuffer({ resolveWithObject: true })
+    .catch(() => {
+      throw new InvalidImage(
+        "The contest photograph could not be decoded safely.",
+      );
+    });
+  if (output.data.length > objectBudget || request.signal.aborted)
+    throw new InvalidImage(
+      "The contest image exceeded its processing limit or was cancelled.",
+    );
+  const { width, height } = output.info;
+  yield { variant: "large" as const, bytes: output.data, width, height };
+  yield { variant: "original" as const, bytes, width, height };
+  if (request.signal.aborted) throw new InvalidImage("Upload cancelled.");
+}
+
+export async function processContestPhoto(
+  request: Request,
+  id: string,
+  key: string,
+  size: number,
+  hash: string,
+) {
+  try {
+    if (
+      !(await persistContestAttempt(
+        id,
+        key,
+        encodeContest(request, size, hash),
+      ))
+    )
+      return {
+        status: 409,
+        message: "This upload expired, was withdrawn, or the deadline passed.",
+      };
+    return { status: 200, message: "Submission received." };
+  } catch (error) {
+    return error instanceof InvalidImage
+      ? { status: 422, message: error.message }
+      : {
+          status: 503,
+          message:
+            "Image storage is temporarily unavailable. Retry this submission.",
+        };
+  }
 }
