@@ -5,6 +5,7 @@ import { isUuid } from "@/photography";
 import { PhotoCredit } from "@/components/PhotoFeed";
 import { PhotoDisplay } from "@/components/PhotoDisplay";
 import { PhotoControls } from "@/components/PhotoEditor";
+import { EditorialForm, ReportContent } from "@/components/EditorialForm";
 export const metadata = { title: "Photograph" };
 export default async function PhotoPage({
   params,
@@ -57,12 +58,32 @@ export default async function PhotoPage({
         </figure>
       ))}
       {viewer && <PhotoControls post={post} detail />}
+      {post.owner && (
+        <div>
+          <EditorialForm
+            action="feature_consent"
+            label="Allow editorial features"
+          >
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="enabled" value="true" />
+          </EditorialForm>
+          <EditorialForm
+            action="feature_consent"
+            label="Withdraw feature consent"
+          >
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="enabled" value="false" />
+          </EditorialForm>
+        </div>
+      )}
+      {viewer && <ReportContent post={id} />}
       <h2>Recent comments</h2>
       {comments.length ? (
-        comments.map((comment, i) => (
-          <article key={i} className="photo-comment">
+        comments.map((comment) => (
+          <article key={comment.id} className="photo-comment">
             <strong>{comment.author ?? "TPC member"}</strong>
             <p>{comment.body}</p>
+            {viewer && <ReportContent post={id} comment={comment.id} />}
           </article>
         ))
       ) : (

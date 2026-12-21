@@ -1,13 +1,13 @@
-import { Preview } from "@/components/Preview";
+import { EditorialAdmin } from "@/components/EditorialAdmin";
 
-const title = "Announcements";
-export const metadata = { title: title + " · Committee admin" };
-export default function Page() {
-  return (
-    <Preview area="admin" title={title}>
-      <p className="prose">
-        Publishing announcements is unavailable in this preview.
-      </p>
-    </Preview>
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const page = Math.max(
+    0,
+    Math.min(10000, Number.parseInt((await searchParams).page ?? "0", 10) || 0),
   );
+  return <EditorialAdmin section="announcements" page={page} />;
 }

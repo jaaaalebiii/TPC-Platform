@@ -1,0 +1,183 @@
+import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import { asAdmin } from "./session";
+import { identity, rest } from "../scripts/synthetic.mjs";
+
+test("committee can publish and retract an announcement on the public homepage", async ({
+  page,
+  request,
+}) => {
+  await asAdmin(page);
+  await page.goto("/admin/announcements");
+  const title = "Synthetic announcement " + randomUUID();
+  const form = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "Create announcement" }) });
+  await form.getByLabel("Title").fill(title);
+  await form
+    .getByLabel("Announcement", { exact: true })
+    .fill("Synthetic homepage copy");
+  await form
+    .getByLabel("Publish at (UTC)")
+    .fill(new Date(Date.now() - 120000).toISOString().slice(0, 16));
+  await form.getByRole("button", { name: "Create announcement" }).click();
+  const item = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+  await expect(item).toBeVisible();
+  expect(await (await request.get("/")).text()).toContain(title);
+  await item.getByRole("button", { name: "Retract", exact: true }).click();
+  await expect(item.getByText("Retracted", { exact: true })).toBeVisible();
+  expect(await (await request.get("/")).text()).not.toContain(title);
+});
+
+test("creator consent, moderation and public media visibility", async ({
+  page,
+  request,
+  browser,
+}) => {
+  const creator = await identity();
+  expect(
+    (
+      await rest("profiles", creator.token, {
+        username: "m5_" + creator.id.slice(0, 8),
+        display_name: "Synthetic editorial creator",
+        visibility: "private",
+      })
+    ).ok,
+  ).toBe(true);
+  await page.context().addCookies([
+    {
+      name: "tpc-session",
+      value: creator.token,
+      url: "http://127.0.0.1:3100",
+    },
+  ]);
+  await page.goto("/student/upload");
+  const caption = "Synthetic editorial " + randomUUID();
+  await page
+    .getByLabel("Photographs")
+    .setInputFiles("public/demo/crossing.webp");
+  await page.getByLabel("Caption").fill(caption);
+  await page.getByLabel("Visibility").selectOption("public");
+  await page.getByRole("button", { name: "Publish photographs" }).click();
+  await expect(
+    page.getByRole("heading", { name: caption, exact: true }),
+  ).toBeVisible();
+  const path = new URL(page.url()).pathname;
+  const id = path.split("/").at(-1)!;
+  const media = await page.locator(".photo-image img").getAttribute("src");
+  expect(media).toBeTruthy();
+  const adminContext = await browser.newContext();
+  adminContext.setDefaultTimeout(10000);
+  const admin = await adminContext.newPage();
+  const anonymous = await browser.newContext();
+  anonymous.setDefaultTimeout(10000);
+  const publicPage = await anonymous.newPage();
+  try {
+    await asAdmin(admin);
+    await page
+      .getByRole("button", { name: "Allow editorial features" })
+      .click();
+    await expect(
+      page
+        .locator("form")
+        .filter({
+          has: page.getByRole("button", { name: "Allow editorial features" }),
+        })
+        .getByRole("status"),
+    ).toBeVisible();
+    await admin.goto("http://127.0.0.1:3100/admin/features");
+    await admin.getByLabel(/Photograph ID/).fill(id);
+    await admin.getByRole("button", { name: "Save selection" }).click();
+    await expect(
+      admin
+        .getByRole("link")
+        .filter({ hasText: /featured/ })
+        .and(admin.locator(`a[href="${path}"]`)),
+    ).toBeVisible();
+    await publicPage.goto("http://127.0.0.1:3100/");
+    await expect(publicPage.locator(".sectionTitle + .prints")).toContainText(
+      caption,
+    );
+    await expect(
+      publicPage.getByText("Synthetic editorial creator", { exact: true }),
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Withdraw feature consent" })
+      .click();
+    await expect(
+      page
+        .locator("form")
+        .filter({
+          has: page.getByRole("button", { name: "Withdraw feature consent" }),
+        })
+        .getByRole("status"),
+    ).toBeVisible();
+    await publicPage.reload();
+    await expect(
+      publicPage
+        .locator(".sectionTitle + .prints")
+        .or(publicPage.getByText("No featured photographs yet.")),
+    ).not.toContainText(caption);
+    expect((await request.get(path)).status()).toBe(200);
+    const commentText = "Synthetic comment " + randomUUID();
+    await page.getByLabel("Add a comment").fill(commentText);
+    await page.getByRole("button", { name: "Post comment" }).click();
+    await expect(page.getByText(commentText, { exact: true })).toBeVisible();
+    expect(await (await request.get(path)).text()).toContain(commentText);
+    await admin.goto("http://127.0.0.1:3100" + path);
+    const comment = admin.getByRole("article").filter({ hasText: commentText });
+    const commentReason = "Synthetic comment moderation " + randomUUID();
+    await comment.getByText("Report comment", { exact: true }).click();
+    await comment.getByLabel("Reason", { exact: true }).fill(commentReason);
+    await comment.getByRole("button", { name: "Send report" }).click();
+    await expect(comment.getByRole("status")).toHaveText("Saved.");
+    await admin.goto("http://127.0.0.1:3100/admin/moderation");
+    const commentReport = admin
+      .getByRole("article")
+      .filter({ hasText: commentReason });
+    const hideComment = commentReport
+      .locator("form")
+      .filter({ has: admin.getByRole("button", { name: "Hide content" }) });
+    await hideComment
+      .getByLabel("Decision reason")
+      .fill("Synthetic comment hide");
+    await hideComment.getByRole("button", { name: "Hide content" }).click();
+    await expect
+      .poll(async () =>
+        (await (await request.get(path)).text()).includes(commentText),
+      )
+      .toBe(false);
+    await admin.goto("http://127.0.0.1:3100" + path);
+    const reason = "Synthetic moderation " + randomUUID();
+    await admin.getByText("Report photograph", { exact: true }).click();
+    await admin.getByLabel("Reason", { exact: true }).fill(reason);
+    await admin.getByRole("button", { name: "Send report" }).click();
+    await expect(
+      admin.getByRole("status").filter({ hasText: "Saved." }),
+    ).toBeVisible();
+    await admin.goto("http://127.0.0.1:3100/admin/moderation");
+    const report = admin.getByRole("article").filter({ hasText: reason });
+    const hide = report
+      .locator("form")
+      .filter({ has: admin.getByRole("button", { name: "Hide content" }) });
+    await hide.getByLabel("Decision reason").fill("Synthetic hide decision");
+    await hide.getByRole("button", { name: "Hide content" }).click();
+    await expect(
+      report.getByRole("button", { name: "Restore content" }),
+    ).toBeVisible();
+    expect((await request.get(path)).status()).toBe(404);
+    expect((await request.get(media!)).status()).toBe(404);
+    await report
+      .getByLabel("Decision reason")
+      .fill("Synthetic restore decision");
+    await report.getByRole("button", { name: "Restore content" }).click();
+    await expect.poll(async () => (await request.get(path)).status()).toBe(200);
+    expect((await request.get(media!)).status()).toBe(200);
+  } finally {
+    await rest("rpc/photo_delete", creator.token, { post: id });
+    await adminContext.close();
+    await anonymous.close();
+  }
+});

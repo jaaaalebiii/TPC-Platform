@@ -22,7 +22,12 @@ export type Post = {
   saved: boolean;
   images: Photo[];
 };
-export type Comment = { body: string; created: string; author: string | null };
+export type Comment = {
+  id: string;
+  body: string;
+  created: string;
+  author: string | null;
+};
 export type Query = Record<string, string | string[] | undefined>;
 export type PhotoRPC =
   | "photo_feed"

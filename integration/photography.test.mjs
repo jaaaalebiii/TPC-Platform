@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { database } from "../scripts/db.mjs";
-import { identity, rest } from "../scripts/synthetic.mjs";
+import { identity, rest, testAdmin } from "../scripts/synthetic.mjs";
 
 process.env.TPC_MEDIA_TEST = "1";
 const { objects, queryWorker, collectPhotos, variants, persistPhotoAttempt } =
@@ -98,6 +98,177 @@ test("photography integrates PostgreSQL ACLs, quotas and isolated local objects"
     return { post, image: image.id, key };
   }
   try {
+    await t.test(
+      "editorial audiences, feature consent and audited moderation",
+      async () => {
+        const admin = await testAdmin();
+        const writer = await identity();
+        assert.ok(
+          (
+            await rest("profiles", writer.token, {
+              username: "m5_" + writer.id.slice(0, 8),
+              display_name: "Synthetic editorial member",
+              visibility: "private",
+            })
+          ).ok,
+        );
+        const write = (actor, action, payload) =>
+          rest("rpc/editorial_write", actor.token, { action, payload });
+        const editorial = (scope, actor) =>
+          read(rest("rpc/editorial_read", actor?.token, { scope }));
+        const featured = (post) =>
+          read(rest("rpc/editorial_photograph", undefined, { post_id: post }));
+        const announcement = {
+          title: "Synthetic campus " + randomUUID(),
+          body: "Campus only notice",
+          audience: "campus",
+          publish_at: new Date(Date.now() + 60000).toISOString(),
+        };
+        assert.equal(
+          (await write(member, "announcement", announcement)).status,
+          403,
+        );
+        assert.equal(
+          (await rest("rpc/editorial_read", undefined, { scope: "admin" }))
+            .status,
+          401,
+        );
+        assert.ok((await write(admin, "announcement", announcement)).ok);
+        const item = (await editorial("admin", admin)).announcements.find(
+          (row) => row.title === announcement.title,
+        );
+        assert.ok(item);
+        assert.ok(
+          !(await editorial("campus", member)).announcements.some(
+            (row) => row.id === item.id,
+          ),
+        );
+        assert.ok(
+          (
+            await write(admin, "announcement", {
+              ...announcement,
+              id: item.id,
+              publish_at: new Date(Date.now() - 60000).toISOString(),
+            })
+          ).ok,
+        );
+        assert.ok(
+          (await editorial("campus", member)).announcements.some(
+            (row) => row.id === item.id,
+          ),
+        );
+        assert.ok(
+          !(await editorial("public")).announcements.some(
+            (row) => row.id === item.id,
+          ),
+        );
+        assert.ok((await write(admin, "retract", { id: item.id })).ok);
+        assert.ok(
+          !(await editorial("campus", member)).announcements.some(
+            (row) => row.id === item.id,
+          ),
+        );
+        const { post, image } = await make(writer, id(), "public");
+        assert.equal(
+          (await write(admin, "feature", { id: post, kind: "featured" }))
+            .status,
+          403,
+        );
+        assert.equal(
+          (await write(member, "feature_consent", { id: post, enabled: true }))
+            .status,
+          403,
+        );
+        assert.ok(
+          (await write(writer, "feature_consent", { id: post, enabled: true }))
+            .ok,
+        );
+        assert.ok(
+          (await write(admin, "feature", { id: post, kind: "featured" })).ok,
+        );
+        assert.equal((await featured(post)).length, 1);
+        assert.ok(
+          (await write(writer, "feature_consent", { id: post, enabled: false }))
+            .ok,
+        );
+        assert.deepEqual(await featured(post), []);
+        assert.ok(
+          (
+            await rpc("engage", member, {
+              post,
+              operation: "comment",
+              message: "Synthetic review comment",
+            })
+          ).ok,
+        );
+        const [comment] = await read(rpc("thread", member, { post }));
+        assert.ok(
+          (
+            await write(member, "report", {
+              post,
+              comment: comment.id,
+              reason: "Synthetic comment report",
+            })
+          ).ok,
+        );
+        const report = (await editorial("admin", admin)).reports.find(
+          (row) => row.comment === comment.id,
+        );
+        assert.equal(
+          (
+            await write(member, "hide", {
+              id: report.id,
+              reason: "Unauthorized",
+            })
+          ).status,
+          403,
+        );
+        assert.ok(
+          (
+            await write(admin, "hide", {
+              id: report.id,
+              reason: "Synthetic moderation decision",
+            })
+          ).ok,
+        );
+        assert.deepEqual(await read(rpc("thread", member, { post })), []);
+        assert.ok(
+          (
+            await write(member, "report", {
+              post,
+              reason: "Synthetic photo report",
+            })
+          ).ok,
+        );
+        const photoReport = (await editorial("admin", admin)).reports.find(
+          (row) => row.post === post && !row.comment,
+        );
+        assert.ok(
+          (
+            await write(admin, "hide", {
+              id: photoReport.id,
+              reason: "Synthetic photo moderation",
+            })
+          ).ok,
+        );
+        assert.equal(await read(rpc("media", null, { image })), null);
+        assert.ok(
+          (await editorial("admin", admin)).audit.some(
+            (row) => row.target === photoReport.id && row.action === "hide",
+          ),
+        );
+        assert.ok(
+          (
+            await write(admin, "restore", {
+              id: photoReport.id,
+              reason: "Synthetic restore",
+            })
+          ).ok,
+        );
+        assert.ok(await read(rpc("media", null, { image })));
+        await rpc("delete", writer, { post });
+      },
+    );
     await t.test(
       "permalinks cannot be reassigned after concurrent reuse and deletion",
       async () => {

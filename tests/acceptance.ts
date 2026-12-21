@@ -37,20 +37,15 @@ export const expectations = [
     "/admin/announcements",
     "Committee admin",
     "Announcements",
-    "Publishing announcements is unavailable",
+    "New announcement",
   ],
   [
     "/admin/moderation",
     "Committee admin",
     "Moderation",
-    "Report review is unavailable.",
+    "Recent audit history",
   ],
-  [
-    "/admin/features",
-    "Committee admin",
-    "Features",
-    "Featuring photographs is unavailable",
-  ],
+  ["/admin/features", "Committee admin", "Features", "Capture of the Day"],
   [
     "/admin/events",
     "Committee admin",

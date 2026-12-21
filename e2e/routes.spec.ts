@@ -40,7 +40,20 @@ test("each documented route has its own content, headings, navigation and access
         ).toBeVisible();
         await page.getByText("Create a competition", { exact: true }).click();
         await expect(page.getByLabel("Use blind judging")).toBeChecked();
-      } else await expect(page.locator("form,input,textarea")).toHaveCount(0);
+      } else if (path === "/admin")
+        await expect(
+          page.getByRole("button", { name: "Save club information" }),
+        ).toBeVisible();
+      else if (path === "/admin/announcements")
+        await expect(
+          page.getByRole("button", { name: "Create announcement" }),
+        ).toBeVisible();
+      else if (path === "/admin/features")
+        await expect(
+          page.getByRole("button", { name: "Save selection" }),
+        ).toBeVisible();
+      else if (path !== "/admin/moderation")
+        await expect(page.locator("form,input,textarea")).toHaveCount(0);
       if (path === "/student/profile" || path === "/admin/members")
         await expect(page.locator("main .tag")).toContainText(area);
       else if (path === "/sign-in")
@@ -54,7 +67,13 @@ test("each documented route has its own content, headings, navigation and access
               ? " · Photography"
               : path.endsWith("/contests")
                 ? " · Contests"
-                : " · Synthetic preview"),
+                : [
+                      "/admin/announcements",
+                      "/admin/features",
+                      "/admin/moderation",
+                    ].includes(path)
+                  ? " · Administration"
+                  : " · Synthetic preview"),
         );
       await page.evaluate(() => document.fonts.ready);
       expect(
