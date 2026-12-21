@@ -116,6 +116,15 @@ test("photography integrates PostgreSQL ACLs, quotas and isolated local objects"
           rest("rpc/editorial_write", actor.token, { action, payload });
         const editorial = (scope, actor) =>
           read(rest("rpc/editorial_read", actor?.token, { scope }));
+        const adminReport = async (reportId) => {
+          for (let page = 0; page < 100; page++) {
+            const batch = await read(rest("rpc/editorial_read", admin.token, { scope: "admin", page }));
+            const match = batch.reports.find((row) => row.id === reportId);
+            if (match) return match;
+            if (batch.reports.length < 20) break;
+          }
+          assert.fail("Admin report not found in paginated queue");
+        };
         const featured = (post) =>
           read(rest("rpc/editorial_photograph", undefined, { post_id: post }));
         const announcement = {
@@ -266,6 +275,67 @@ test("photography integrates PostgreSQL ACLs, quotas and isolated local objects"
           ).ok,
         );
         assert.ok(await read(rpc("media", null, { image })));
+        const contested = await make(writer, id(), "public");
+        assert.ok((await write(owner, "report", {
+          post: contested.post,
+          reason: "Synthetic hide decision",
+        })).ok);
+        assert.ok((await write(member, "report", {
+          post: contested.post,
+          reason: "Synthetic dismissed decision",
+        })).ok);
+        const reports = (await editorial("admin", admin)).reports;
+        const hidden = reports.find((row) => row.reason === "Synthetic hide decision");
+        const dismissed = reports.find((row) => row.reason === "Synthetic dismissed decision");
+        assert.ok(hidden && dismissed);
+        assert.equal((await write(member, "restore", { id: hidden.id, reason: "Unauthorized" })).status, 403);
+        assert.equal((await rest("rpc/write_legacy", admin.token, { action: "restore", payload: { id: hidden.id, reason: "Bypass" } })).status, 404);
+        assert.ok((await write(admin, "hide", { id: hidden.id, reason: "Hide" })).ok);
+        assert.ok((await write(admin, "dismiss", { id: dismissed.id, reason: "Dismiss" })).ok);
+        assert.equal((await adminReport(hidden.id)).can_restore, true);
+        assert.equal((await adminReport(dismissed.id)).can_restore, false);
+        assert.equal(await read(rpc("media", null, { image: contested.image })), null);
+        assert.equal((await write(admin, "restore", {
+          id: dismissed.id,
+          reason: "Wrong report cannot undo hide",
+        })).status, 400);
+        assert.equal(await read(rpc("media", null, { image: contested.image })), null);
+        assert.ok((await write(admin, "restore", { id: hidden.id, reason: "Restore" })).ok);
+        assert.ok(await read(rpc("media", null, { image: contested.image })));
+        await rpc("delete", writer, { post: contested.post });
+        const raced = await make(writer, id(), "public");
+        for (const [actor, reason] of [[owner, "Synthetic prior hide"], [member, "Synthetic concurrent hide"]]) {
+          assert.ok((await write(actor, "report", { post: raced.post, reason })).ok);
+        }
+        const raceReports = (await editorial("admin", admin)).reports;
+        const prior = raceReports.find((row) => row.reason === "Synthetic prior hide");
+        const concurrent = raceReports.find((row) => row.reason === "Synthetic concurrent hide");
+        assert.ok(prior && concurrent);
+        assert.ok((await write(admin, "hide", { id: prior.id, reason: "Prior hide" })).ok);
+        const blocker = database(true);
+        await blocker.connect();
+        try {
+          await blocker.query("begin");
+          await blocker.query("update public.photo_posts set moderated=true where id=$1", [raced.post]);
+          await blocker.query("update editorial.reports set resolved=true where id=$1", [concurrent.id]);
+          await blocker.query("insert into editorial.audit(actor,action,target,reason) values($1,'hide',$2,'Concurrent hide')", [admin.id, concurrent.id]);
+          const attemptedRestore = write(admin, "restore", { id: prior.id, reason: "Stale restore" });
+          let waiting = false;
+          for (let attempt = 0; attempt < 80 && !waiting; attempt++) {
+            waiting = (await db.query("select exists(select 1 from pg_stat_activity where wait_event_type='Lock' and query like '%editorial_write%') as waiting")).rows[0].waiting;
+            if (!waiting) await new Promise((resolve) => setTimeout(resolve, 15));
+          }
+          assert.ok(waiting, "Restore must wait for the overlapping hide");
+          await blocker.query("commit");
+          assert.equal((await attemptedRestore).status, 400);
+        } finally {
+          await blocker.query("rollback").catch(() => {});
+          await blocker.end();
+        }
+        assert.equal(await read(rpc("media", null, { image: raced.image })), null);
+        assert.equal((await adminReport(concurrent.id)).can_restore, true);
+        assert.ok((await write(admin, "restore", { id: concurrent.id, reason: "Latest hide reversed" })).ok);
+        await rpc("delete", writer, { post: raced.post });
         await rpc("delete", writer, { post });
       },
     );

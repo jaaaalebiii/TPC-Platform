@@ -34,6 +34,10 @@ Keep editorial feature consent separate from photograph visibility. Capture of t
 
 Use FIFO waitlists and capacity-safe event mutations. Scheduled club events are publicly discoverable with registration restricted to verified accounts. Reuse consented public photographs as posters and restrict participant exports to committee members. M4/M5 consolidated independent review is explicitly deferred until M7. See [M6](M6.md).
 
+## 2026-12-21 - M7A security decisions
+
+Only the latest audited hide of a photograph or comment may be restored from its report. A dismissal cannot reverse another report's hide. Nonlocal application origins require explicit server-only Auth and data service URLs with HTTPS outside loopback and no credentials in the URL. This is configuration hardening, not deployment approval; durable media, gateway authentication and production operations remain unresolved. See [M7 security review](M7-SECURITY.md).
+
 ## Stakeholder decisions
 Confirmed: TPC name and logo; SIT Pune; about 830 group members; college-wide participation; official public website desired; students choose visibility; faculty and committee judge; club covers events; solo/team possible; college funding uncertain; use Codex for implementation with quality gates.
 

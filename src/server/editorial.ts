@@ -21,6 +21,7 @@ export type Editorial = {
     comment: string | null;
     reason: string;
     resolved: boolean;
+    can_restore: boolean;
   }[];
   audit: {
     action: string;

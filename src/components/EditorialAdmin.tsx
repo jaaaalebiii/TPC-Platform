@@ -130,7 +130,7 @@ export async function EditorialAdmin({
               <Link href={`/photos/${item.post}`}>
                 Open reported photograph
               </Link>
-              {(item.resolved ? ["restore"] : ["hide", "dismiss"]).map(
+              {(item.resolved ? (item.can_restore ? ["restore"] : []) : ["hide", "dismiss"]).map(
                 (action) => (
                   <EditorialForm
                     key={action}

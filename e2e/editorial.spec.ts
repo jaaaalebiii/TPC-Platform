@@ -164,6 +164,11 @@ test("creator consent, moderation and public media visibility", async ({
       .filter({ has: admin.getByRole("button", { name: "Hide content" }) });
     await hide.getByLabel("Decision reason").fill("Synthetic hide decision");
     await hide.getByRole("button", { name: "Hide content" }).click();
+    // Resolved reports move behind unresolved reports in the paginated queue.
+    for (let pageNumber = 0; pageNumber < 20; pageNumber++) {
+      await admin.goto(`http://127.0.0.1:3100/admin/moderation?page=${pageNumber}`);
+      if (await report.count()) break;
+    }
     await expect(
       report.getByRole("button", { name: "Restore content" }),
     ).toBeVisible();

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { institutional, titles, type Member, type Profile } from "@/identity";
+import { serviceEndpoint } from "@/service-endpoints";
 
 export const cookie = "tpc-session";
 export function request(
@@ -13,7 +14,7 @@ export function request(
   method = body ? "POST" : "GET",
 ) {
   return fetch(
-    "http://127.0.0.1:" + (service === "auth" ? 55431 : 55433) + "/" + path,
+    serviceEndpoint(service, path),
     {
       method,
       cache: "no-store",
