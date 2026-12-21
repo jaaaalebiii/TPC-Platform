@@ -1,13 +1,9 @@
-import { Preview } from "@/components/Preview";
-
-const title = "Events";
-export const metadata = { title: title + " · Committee admin" };
-export default function Page() {
-  return (
-    <Preview area="admin" title={title}>
-      <p className="prose">
-        Event setup and registration management are unavailable.
-      </p>
-    </Preview>
-  );
+import { EventList } from "@/components/EventPages";
+export const metadata = { title: "Events" };
+export default function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  return <EventList area="admin" search={searchParams} />;
 }

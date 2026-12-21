@@ -6,13 +6,15 @@ export function EditorialForm({
   action,
   label,
   children,
+  handler = saveEditorial,
 }: {
   action: string;
   label: string;
   children?: ReactNode;
+  handler?: typeof saveEditorial;
 }) {
   const [message, submit, pending] = useActionState(
-    saveEditorial.bind(null, action),
+    handler.bind(null, action),
     "",
   );
   return (

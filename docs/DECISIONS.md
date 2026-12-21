@@ -30,6 +30,10 @@ Use explicit contest assignments, blind judging by default, complete equal-weigh
 
 Keep editorial feature consent separate from photograph visibility. Capture of the Day follows the Asia/Kolkata calendar. Announcements use server-side publication time and audience checks. Committee moderators can dismiss reports, hide content and restore it with recorded reasons. See [M5](M5.md) for the local implementation and verification.
 
+## 2026-12-21 - M6 decisions
+
+Use FIFO waitlists and capacity-safe event mutations. Scheduled club events are publicly discoverable with registration restricted to verified accounts. Reuse consented public photographs as posters and restrict participant exports to committee members. M4/M5 consolidated independent review is explicitly deferred until M7. See [M6](M6.md).
+
 ## Stakeholder decisions
 Confirmed: TPC name and logo; SIT Pune; about 830 group members; college-wide participation; official public website desired; students choose visibility; faculty and committee judge; club covers events; solo/team possible; college funding uncertain; use Codex for implementation with quality gates.
 

@@ -1,11 +1,9 @@
-import { Preview } from "@/components/Preview";
-import { Programme } from "@/components/Programme";
-const title = "Events";
-export const metadata = { title: title + " · Student community" };
-export default function Page() {
-  return (
-    <Preview area="student" title={title}>
-      <Programme type="event" />
-    </Preview>
-  );
+import { EventList } from "@/components/EventPages";
+export const metadata = { title: "Events" };
+export default function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  return <EventList area="student" search={searchParams} />;
 }

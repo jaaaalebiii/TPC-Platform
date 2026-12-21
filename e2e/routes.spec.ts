@@ -52,7 +52,12 @@ test("each documented route has its own content, headings, navigation and access
         await expect(
           page.getByRole("button", { name: "Save selection" }),
         ).toBeVisible();
-      else if (path !== "/admin/moderation")
+      else if (path === "/admin/events") {
+        await page.getByText("Create an event", { exact: true }).click();
+        await expect(
+          page.getByRole("button", { name: "Create draft" }),
+        ).toBeVisible();
+      } else if (path !== "/admin/moderation")
         await expect(page.locator("form,input,textarea")).toHaveCount(0);
       if (path === "/student/profile" || path === "/admin/members")
         await expect(page.locator("main .tag")).toContainText(area);
@@ -67,13 +72,15 @@ test("each documented route has its own content, headings, navigation and access
               ? " · Photography"
               : path.endsWith("/contests")
                 ? " · Contests"
-                : [
-                      "/admin/announcements",
-                      "/admin/features",
-                      "/admin/moderation",
-                    ].includes(path)
-                  ? " · Administration"
-                  : " · Synthetic preview"),
+                : path.endsWith("/events")
+                  ? " · Events"
+                  : [
+                        "/admin/announcements",
+                        "/admin/features",
+                        "/admin/moderation",
+                      ].includes(path)
+                    ? " · Administration"
+                    : " · Synthetic preview"),
         );
       await page.evaluate(() => document.fonts.ready);
       expect(
@@ -81,10 +88,6 @@ test("each documented route has its own content, headings, navigation and access
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      if (path.endsWith("/events")) {
-        if (!path.startsWith("/admin"))
-          await expect(page.locator("article h2")).toHaveText(content);
-      }
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect
         .soft(

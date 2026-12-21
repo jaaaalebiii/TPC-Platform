@@ -4,8 +4,13 @@ import { Hero } from "@/components/Hero";
 import { feed } from "@/server/photo-data";
 import { PostCard } from "@/components/PhotoFeed";
 import { editorial, editorialPhotograph } from "@/server/editorial";
+import { upcomingEvents } from "@/server/event-data";
+import { EventCards } from "@/components/EventPages";
 export default async function Home() {
-  const content = await editorial("public");
+  const [content, events] = await Promise.all([
+    editorial("public"),
+    upcomingEvents(),
+  ]);
   const selections = await Promise.all(
     content.features.map(async (feature) => ({
       ...feature,
@@ -53,6 +58,15 @@ export default async function Home() {
             <p>{item.body}</p>
           </article>
         ))}
+        <h2>Upcoming events</h2>
+        {events.length ? (
+          <EventCards area="public" events={events} />
+        ) : (
+          <p>No upcoming events currently scheduled.</p>
+        )}
+        <Link href="/events" className="text-link">
+          View all events
+        </Link>
         <h2>Published contest results</h2>
         <ul>
           {content.results.map((item) => (

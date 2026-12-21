@@ -8,7 +8,12 @@ export const expectations = [
     "Contests",
     "Browse scheduled competitions and published results.",
   ],
-  ["/events", "Public site", "Events", "Old City Photowalk"],
+  [
+    "/events",
+    "Public site",
+    "Events",
+    "Browse upcoming workshops, photowalks and club events.",
+  ],
   [
     "/about",
     "Public site",
@@ -24,7 +29,12 @@ export const expectations = [
     "Contest history and entries",
   ],
   ["/student/upload", "Student community", "Upload", "Publish photographs"],
-  ["/student/events", "Student community", "Events", "Old City Photowalk"],
+  [
+    "/student/events",
+    "Student community",
+    "Events",
+    "Upcoming events and history",
+  ],
   ["/student/profile", "Student community", "Profile", "Edit profile"],
   ["/admin", "Committee admin", "Overview", "Contests & judging"],
   [
@@ -50,7 +60,7 @@ export const expectations = [
     "/admin/events",
     "Committee admin",
     "Events",
-    "Event setup and registration management are unavailable.",
+    "Manage events, registrations, waitlists and attendance.",
   ],
   [
     "/admin/members",
