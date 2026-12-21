@@ -16,7 +16,7 @@ const extensions = {
   large: "webp",
   original: "bin",
 };
-const namespace = process.env.TPC_MEDIA_TEST === "1" ? "test" : "local";
+const namespace = process.env.TPC_MEDIA_TEST === "1" ? "test" : process.env.TPC_LOCAL_MODE === "demo" ? "demo" : "local";
 const root = join(process.cwd(), ".tpc", "objects-" + namespace);
 const keyPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 function filename(key, variant) {
@@ -132,6 +132,21 @@ export async function persistContestAttempt(
         width,
         height,
       ]),
+  });
+}
+export async function persistAvatarAttempt(
+  owner,
+  key,
+  output,
+  { store = objects, query = queryWorker } = {},
+) {
+  return persistAttempt(owner, key, output, {
+    names: ["small", "medium"],
+    store,
+    query,
+    release: "avatar_release",
+    finish: () =>
+      query("select internal.avatar_finish($1,$2) as saved", [owner, key]),
   });
 }
 async function persistAttempt(

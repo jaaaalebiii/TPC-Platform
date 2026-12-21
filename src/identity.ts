@@ -10,6 +10,8 @@ export type Member = {
   email: string;
   title: Title;
   status: "active" | "suspended";
+  avatar_hidden?: boolean;
+  avatar_present?: boolean;
 };
 export type Profile = {
   username: string;

@@ -1,6 +1,7 @@
 import { request, session } from "@/server/access";
 import { isUuid } from "@/photography";
 import { csvCell } from "@/events";
+import { formatIST } from "@/time";
 
 export const dynamic = "force-dynamic";
 const privateHeaders = {
@@ -34,11 +35,13 @@ export async function GET(
     "display_name",
     "status",
     "attendance",
-    "queued_at",
+    "registered_at_ist",
   ];
   const csv = [
     fields.join(","),
-    ...rows.map((row) => fields.map((field) => csvCell(row[field])).join(",")),
+    ...rows.map((row) => fields.map((field) => csvCell(
+      field === "registered_at_ist" ? formatIST(String(row.queued_at)) : row[field],
+    )).join(",")),
   ].join("\r\n");
   return new Response(csv, {
     headers: {

@@ -5,6 +5,8 @@ import { Disclosure, Navigation } from "./Navigation";
 import logo from "../../branding/tpc-logo.webp";
 import { requireAccount, session } from "@/server/access";
 import { logout } from "@/server/actions";
+import { ownProfile } from "@/server/access";
+import { Avatar } from "./Avatar";
 export async function Shell({
   area,
   children,
@@ -17,6 +19,7 @@ export async function Shell({
       ? await session()
       : await requireAccount(area, area === "student");
   const nav = <Navigation area={area} signedIn={!!account} />;
+  const profile = account ? await ownProfile() : null;
   return (
     <div className={area}>
       <header>
@@ -31,7 +34,7 @@ export async function Shell({
             <div className="primary">{nav}</div>
           )}
           {account && (
-            <Disclosure label="Account">
+            <Disclosure label="Account" icon={<Avatar username={profile?.username} name={profile?.display_name} />}>
               <nav aria-label="Account navigation">
                 <Link href="/">Public site</Link>
                 <Link href="/student">Student community</Link>

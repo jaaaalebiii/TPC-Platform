@@ -19,14 +19,14 @@ test("each documented route has its own content, headings, navigation and access
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(
         page.getByRole("heading", { level: 1 }),
-      ).toHaveAccessibleName(path === "/" ? /The Photography\s*Club\./ : label);
+      ).toHaveAccessibleName(path === "/" ? /The Photography\s*Club\./ : path === "/student/profile" ? "Synthetic photographer" : label);
       await expect(page.locator("main")).toContainText(content);
       await expect(page.getByText(/Synthetic data/)).toBeVisible();
       if (path === "/sign-in")
         await expect(page.getByLabel("Institutional email")).toBeVisible();
       else if (path === "/student/profile")
         await expect(
-          page.getByRole("button", { name: "Save profile" }),
+          page.getByRole("link", { name: "Edit profile and picture" }),
         ).toBeVisible();
       else if (path === "/admin/members")
         await expect(
@@ -40,11 +40,12 @@ test("each documented route has its own content, headings, navigation and access
         ).toBeVisible();
         await page.getByText("Create a competition", { exact: true }).click();
         await expect(page.getByLabel("Use blind judging")).toBeChecked();
-      } else if (path === "/admin")
+      } else if (path === "/admin") {
+        await page.getByText("Edit club information", { exact: true }).click();
         await expect(
           page.getByRole("button", { name: "Save club information" }),
         ).toBeVisible();
-      else if (path === "/admin/announcements")
+      } else if (path === "/admin/announcements")
         await expect(
           page.getByRole("button", { name: "Create announcement" }),
         ).toBeVisible();

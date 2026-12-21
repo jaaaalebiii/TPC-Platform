@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { changeMember, login, saveProfile } from "@/server/actions";
+import { changeMember, login, saveProfile, moderateAvatar } from "@/server/actions";
 import { titles, type Member, type Profile } from "@/identity";
 
 export function SignIn() {
@@ -229,4 +229,17 @@ export function MemberForm({
       </span>
     </form>
   );
+}
+
+export function AvatarModeration({ member }: { member: Member }) {
+  const [message, save, pending] = useActionState(moderateAvatar, "");
+  if (!member.avatar_present) return null;
+  return <form className="identity avatar-moderation" action={save} aria-busy={pending}>
+    <h3>Profile picture · {member.avatar_hidden ? "Hidden" : "Visible to permitted viewers"}</h3>
+    <input type="hidden" name="member" value={member.id} />
+    <input type="hidden" name="hidden" value={member.avatar_hidden ? "false" : "true"} />
+    <label>Moderation reason<input name="reason" required maxLength={500} /></label>
+    <button type="submit" disabled={pending}>{member.avatar_hidden ? "Restore profile picture" : "Hide profile picture"}</button>
+    <p role={message.includes(".") && !message.startsWith("Could not") ? "status" : "alert"}>{message}</p>
+  </form>;
 }

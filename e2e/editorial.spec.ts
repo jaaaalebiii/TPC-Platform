@@ -18,13 +18,14 @@ test("committee can publish and retract an announcement on the public homepage",
     .getByLabel("Announcement", { exact: true })
     .fill("Synthetic homepage copy");
   await form
-    .getByLabel("Publish at (UTC)")
-    .fill(new Date(Date.now() - 120000).toISOString().slice(0, 16));
+    .getByLabel("Publish at (IST)")
+    .fill(new Date(Date.now() - 120000 + 330 * 60_000).toISOString().slice(0, 16));
   await form.getByRole("button", { name: "Create announcement" }).click();
   const item = page
     .getByRole("article")
     .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
   await expect(item).toBeVisible();
+  await expect(item.getByLabel("Publish at (IST)")).toHaveValue(/T\d{2}:\d{2}$/);
   expect(await (await request.get("/")).text()).toContain(title);
   await item.getByRole("button", { name: "Retract", exact: true }).click();
   await expect(item.getByText("Retracted", { exact: true })).toBeVisible();
@@ -59,7 +60,7 @@ test("creator consent, moderation and public media visibility", async ({
     .getByLabel("Photographs")
     .setInputFiles("public/demo/crossing.webp");
   await page.getByLabel("Caption").fill(caption);
-  await page.getByLabel("Visibility").selectOption("public");
+  await page.getByRole("radio", { name: "Public" }).check();
   await page.getByRole("button", { name: "Publish photographs" }).click();
   await expect(
     page.getByRole("heading", { name: caption, exact: true }),
@@ -97,7 +98,7 @@ test("creator consent, moderation and public media visibility", async ({
         .and(admin.locator(`a[href="${path}"]`)),
     ).toBeVisible();
     await publicPage.goto("http://127.0.0.1:3100/");
-    await expect(publicPage.locator(".sectionTitle + .prints")).toContainText(
+    await expect(publicPage.getByRole("region", { name: "Featured captures" })).toContainText(
       caption,
     );
     await expect(
@@ -115,11 +116,8 @@ test("creator consent, moderation and public media visibility", async ({
         .getByRole("status"),
     ).toBeVisible();
     await publicPage.reload();
-    await expect(
-      publicPage
-        .locator(".sectionTitle + .prints")
-        .or(publicPage.getByText("No featured photographs yet.")),
-    ).not.toContainText(caption);
+    await expect(publicPage.getByRole("region", { name: "Featured captures" })).toHaveCount(0);
+    await expect(publicPage.getByRole("region", { name: "Recent public photographs" })).toContainText(caption);
     expect((await request.get(path)).status()).toBe(200);
     const commentText = "Synthetic comment " + randomUUID();
     await page.getByLabel("Add a comment").fill(commentText);

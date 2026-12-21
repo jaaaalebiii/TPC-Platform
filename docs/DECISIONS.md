@@ -38,6 +38,14 @@ Use FIFO waitlists and capacity-safe event mutations. Scheduled club events are 
 
 Only the latest audited hide of a photograph or comment may be restored from its report. A dismissal cannot reverse another report's hide. Nonlocal application origins require explicit server-only Auth and data service URLs with HTTPS outside loopback and no credentials in the URL. This is configuration hardening, not deployment approval; durable media, gateway authentication and production operations remain unresolved. See [M7 security review](M7-SECURITY.md).
 
+## 2026-12-21 - M7B presentation and timezone decisions
+
+Use Asia/Kolkata for all displayed and edited club times while retaining UTC storage and deadline enforcement. Profile pictures inherit profile visibility, with a separate committee moderation flag and private, no-store variants. Keep public showcases editorial and functional administration compact. See [M7B](M7B.md).
+
+## 2026-12-21 - Isolated Windows demonstration launcher
+
+The ZIP launcher uses the existing local services, migrations, OTP and media pipeline with a separate `demo` credential file, database instance identifier and object namespace. It refuses occupied fixed loopback ports rather than attaching to a developer stack. Synthetic identities and content are stable across launches; reset requires typed confirmation and removes only that demo namespace. See [Quickstart](../QUICKSTART.md).
+
 ## Stakeholder decisions
 Confirmed: TPC name and logo; SIT Pune; about 830 group members; college-wide participation; official public website desired; students choose visibility; faculty and committee judge; club covers events; solo/team possible; college funding uncertain; use Codex for implementation with quality gates.
 

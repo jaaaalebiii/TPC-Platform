@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { request, session } from "./access";
 import { requireActionOrigin } from "./action-origin";
 import { isUuid } from "@/photography";
+import { fromISTInput } from "@/time";
 
 export async function saveEvent(
   action: string,
@@ -23,9 +24,7 @@ export async function saveEvent(
     );
     if (action === "create" || action === "edit") {
       for (const field of ["opens", "deadline", "starts", "ends"]) {
-        const date = new Date(String(payload[field]) + "Z");
-        if (Number.isNaN(date.getTime())) return "Enter valid UTC dates.";
-        payload[field] = date.toISOString();
+        payload[field] = fromISTInput(String(payload[field]));
       }
     }
     const id = payload.id;
@@ -61,8 +60,9 @@ export async function saveEvent(
     const data = await result.json();
     if (action === "create" && isUuid(data.id)) created = data.id;
     revalidatePath("/", "layout");
-  } catch {
-    return "Could not save. Try again.";
+  } catch (error) {
+    return error instanceof Error && error.message === "Enter a valid IST date and time."
+      ? error.message : "Could not save. Try again.";
   }
   if (created) redirect(`/admin/events/${created}`);
   return "Saved.";

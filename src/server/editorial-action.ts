@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { request, session } from "./access";
 import { requireActionOrigin } from "./action-origin";
+import { fromISTInput } from "@/time";
 
 export async function saveEditorial(
   action: string,
@@ -19,10 +20,7 @@ export async function saveEditorial(
       ),
     );
     if (action === "announcement") {
-      const date = new Date(String(payload.publish_at) + "Z");
-      if (Number.isNaN(date.getTime()))
-        return "Enter a valid UTC publication time.";
-      payload.publish_at = date.toISOString();
+      payload.publish_at = fromISTInput(String(payload.publish_at));
     }
     if (JSON.stringify(payload).length > 12000) return "The form is too long.";
     const result = await request("data", "rpc/editorial_write", viewer.token, {
@@ -35,7 +33,8 @@ export async function saveEditorial(
         : "Could not save. Check the fields or refresh and try again.";
     revalidatePath("/", "layout");
     return "Saved.";
-  } catch {
-    return "Could not save. Try again.";
+  } catch (error) {
+    return error instanceof Error && error.message === "Enter a valid IST date and time."
+      ? error.message : "Could not save. Try again.";
   }
 }

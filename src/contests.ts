@@ -78,12 +78,4 @@ export type Contest = ContestSummary & {
     detail: { order?: string[]; reason?: string };
   }[];
 };
-export function contestDate(value: string) {
-  return (
-    new Intl.DateTimeFormat("en-IN", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Asia/Kolkata",
-    }).format(new Date(value)) + " IST"
-  );
-}
+export { formatIST as contestDate } from "./time";

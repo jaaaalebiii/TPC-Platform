@@ -3,6 +3,7 @@ export function sendImage(
   file: File,
   signal: AbortSignal,
   progress: (pct: number) => void,
+  headers: Record<string, string> = {},
 ) {
   return new Promise<void>((resolve, reject) => {
     const req = new XMLHttpRequest();
@@ -14,6 +15,7 @@ export function sendImage(
     req.open("PUT", path);
     req.timeout = 135_000;
     req.setRequestHeader("Content-Type", "application/octet-stream");
+    for (const [name, value] of Object.entries(headers)) req.setRequestHeader(name, value);
     req.upload.onprogress = (event) => {
       if (event.lengthComputable)
         progress(Math.round((event.loaded / event.total) * 100));

@@ -36,7 +36,7 @@ test("mobile-ready multiple upload, reactions, portfolio, visibility, and deleti
   await expect(page.locator(".photo-previews img")).toHaveCount(2);
   const caption = "Synthetic upload " + randomUUID();
   await page.getByLabel("Caption").fill(caption);
-  await expect(page.getByLabel("Visibility")).toHaveValue("campus");
+  await expect(page.getByRole("radio", { name: "Campus only" })).toBeChecked();
   await page.getByLabel("Category").selectOption("street");
   // Let the first slot persist, then interrupt the second PUT after sending
   // a measurably shorter stream to the real worker.

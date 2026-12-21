@@ -9,7 +9,8 @@ if (process.argv[2] === "stop") {
   process.exit();
 }
 const test = process.argv[2] === "test";
-const path = test ? ".tpc/test.json" : ".tpc/local.json";
+const demo = !test && process.env.TPC_LOCAL_MODE === "demo";
+const path = test ? ".tpc/test.json" : demo ? ".tpc/demo.json" : ".tpc/local.json";
 const key = () => randomBytes(32).toString("hex");
 if (!fs.existsSync(path))
   fs.writeFileSync(
@@ -114,7 +115,7 @@ commit;`);
     await db.query("commit");
     console.log("Migrated", file);
   }
-  const mediaPath = test ? ".tpc/media-test.json" : ".tpc/media-local.json";
+  const mediaPath = test ? ".tpc/media-test.json" : demo ? ".tpc/media-demo.json" : ".tpc/media-local.json";
   if (!fs.existsSync(mediaPath))
     fs.writeFileSync(mediaPath, JSON.stringify({ password: key() }), {
       mode: 0o600,

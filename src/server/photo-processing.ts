@@ -6,9 +6,11 @@ import { imageLimit } from "@/photography";
 import {
   persistPhotoAttempt,
   persistContestAttempt,
+  persistAvatarAttempt,
   variants,
   type Variant,
 } from "./photo-storage.mjs";
+import { avatarCrop, avatarLimit, avatarSizes } from "@/avatar";
 
 class InvalidImage extends Error {}
 const maxPixels = 24_000_000;
@@ -221,5 +223,59 @@ export async function processContestPhoto(
           message:
             "Image storage is temporarily unavailable. Retry this submission.",
         };
+  }
+}
+
+async function* encodeAvatar(
+  request: Request,
+  size: number,
+  hash: string,
+  centerX: number,
+  centerY: number,
+  zoom: number,
+) {
+  if (size > avatarLimit) throw new InvalidImage("Profile pictures must be at most 5 MB.");
+  const { source, header } = await validatedPhoto(request, size, hash);
+  const rotated = [5, 6, 7, 8].includes(header.orientation ?? 1);
+  const rect = avatarCrop(
+    rotated ? header.height! : header.width!,
+    rotated ? header.width! : header.height!,
+    centerX,
+    centerY,
+    zoom,
+  );
+  let total = 0;
+  for (const [variant, pixels] of Object.entries(avatarSizes) as ["small" | "medium", number][]) {
+    if (request.signal.aborted) throw new InvalidImage("Upload cancelled.");
+    const bytes = await source.clone().autoOrient().extract(rect)
+      .resize(pixels, pixels, { fit: "fill" })
+      .webp({ quality: variant === "medium" ? 86 : 82, effort: 4 })
+      .toBuffer()
+      .catch(() => { throw new InvalidImage("The profile picture could not be decoded safely."); });
+    total += bytes.length;
+    if (total > objectBudget) throw new InvalidImage("Optimized profile picture exceeds the storage limit.");
+    yield { variant, bytes, width: pixels, height: pixels };
+  }
+  if (request.signal.aborted) throw new InvalidImage("Upload cancelled.");
+}
+
+export async function processAvatarPhoto(
+  request: Request,
+  owner: string,
+  key: string,
+  size: number,
+  hash: string,
+  centerX: number,
+  centerY: number,
+  zoom: number,
+) {
+  try {
+    if (!await persistAvatarAttempt(owner, key, encodeAvatar(request, size, hash, centerX, centerY, zoom)))
+      return { status: 409, message: "This profile picture request was superseded. Choose it again." };
+    return { status: 200, message: "Profile picture updated." };
+  } catch (error) {
+    return error instanceof InvalidImage
+      ? { status: 422, message: error.message }
+      : { status: 503, message: "Profile picture storage is unavailable. Try again." };
   }
 }

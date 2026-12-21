@@ -162,3 +162,20 @@ export async function changeMember(_: string, form: FormData) {
   if (target_id === user.id) redirect("/");
   return "Membership updated.";
 }
+
+export async function moderateAvatar(_: string, form: FormData) {
+  await requireActionOrigin();
+  const actor = await requireAccount("admin");
+  const member = value(form, "member");
+  const hidden = value(form, "hidden");
+  const reason = value(form, "reason");
+  if (!/^[a-f0-9-]{36}$/.test(member) || !["true", "false"].includes(hidden) ||
+      !reason || reason.length > 500)
+    return "Enter a reason and valid action.";
+  const response = await request("data", "rpc/avatar_moderate", actor.token, {
+    member, hidden: hidden === "true", reason,
+  }).catch(() => null);
+  if (!response?.ok) return "Could not moderate this picture. Check the account and retry.";
+  revalidatePath("/", "layout");
+  return hidden === "true" ? "Profile picture hidden." : "Profile picture restored.";
+}

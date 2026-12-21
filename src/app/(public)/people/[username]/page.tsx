@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PhotoFeed } from "@/components/PhotoFeed";
 import type { Query } from "@/server/photo-data";
 import type { Route } from "next";
+import { Avatar } from "@/components/Avatar";
 export const metadata = { title: "Photographer" };
 export default async function Page({
   params,
@@ -16,7 +17,7 @@ export default async function Page({
   return (
     <div className="wrap space">
       <p className="tag">@{person.username}</p>
-      <h1>{person.display_name}</h1>
+      <div className="portfolio-heading"><Avatar username={person.username} name={person.display_name} size="medium" /><h1>{person.display_name}</h1></div>
       <div className="prose">
         <p>{person.bio}</p>
         {person.interests && (

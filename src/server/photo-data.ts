@@ -27,6 +27,7 @@ export type Comment = {
   body: string;
   created: string;
   author: string | null;
+  username: string | null;
 };
 export type Query = Record<string, string | string[] | undefined>;
 export type PhotoRPC =

@@ -4,11 +4,9 @@ import { useRouter } from "next/navigation";
 import { contestDate, type Contest, type Criterion } from "@/contests";
 import { contestAction, contestError } from "./contest-client";
 import { ContestImage } from "./ContestImage";
+import { fromISTInput, toISTInput } from "@/time";
 
 const openingCriterion = { label: "Visual impact", max: 10, weight: 1 };
-function utc(value?: string) {
-  return value ? new Date(value).toISOString().slice(0, 16) : undefined;
-}
 export function ContestSettings({ contest }: { contest?: Contest }) {
   const router = useRouter();
   const operation = useRef<string | null>(null);
@@ -33,8 +31,8 @@ export function ContestSettings({ contest }: { contest?: Contest }) {
           ...data,
           operation: operation.current,
           revision: contest?.revision,
-          opens: new Date(String(data.opens) + "Z").toISOString(),
-          closes: new Date(String(data.closes) + "Z").toISOString(),
+          opens: fromISTInput(String(data.opens)),
+          closes: fromISTInput(String(data.closes)),
           blind: form.has("blind"),
           rubric: criteria,
         },
@@ -60,6 +58,7 @@ export function ContestSettings({ contest }: { contest?: Contest }) {
       </summary>
       <form className="identity contest-form" onSubmit={save}>
         <fieldset disabled={busy}>
+          <section className="form-section"><h2>Identity and rules</h2>
           <label>
             Contest name
             <input
@@ -98,23 +97,25 @@ export function ContestSettings({ contest }: { contest?: Contest }) {
               <option value="invite">Explicit invitations</option>
             </select>
           </label>
+          </section>
+          <section className="form-section"><h2>Entry window and limits</h2>
           <div className="contest-pair">
             <label>
-              Opens (UTC)
+              Opens (IST)
               <input
                 name="opens"
                 type="datetime-local"
                 required
-                defaultValue={utc(contest?.opens)}
+                defaultValue={toISTInput(contest?.opens)}
               />
             </label>
             <label>
-              Closes (UTC)
+              Closes (IST)
               <input
                 name="closes"
                 type="datetime-local"
                 required
-                defaultValue={utc(contest?.closes)}
+                defaultValue={toISTInput(contest?.closes)}
               />
             </label>
             <label>
@@ -140,6 +141,8 @@ export function ContestSettings({ contest }: { contest?: Contest }) {
               />
             </label>
           </div>
+          </section>
+          <section className="form-section"><h2>Judging</h2>
           <label className="confirm">
             <input
               name="blind"
@@ -149,6 +152,7 @@ export function ContestSettings({ contest }: { contest?: Contest }) {
             Use blind judging
           </label>
           <h2>Scoring rubric</h2>
+          <p>Set a point maximum and relative weight for each criterion. Scoring rules lock when judging begins.</p>
           {criteria.map((item, index) => (
             <fieldset key={index} className="contest-criterion">
               <legend>Criterion {index + 1}</legend>
@@ -216,6 +220,7 @@ export function ContestSettings({ contest }: { contest?: Contest }) {
               Add criterion
             </button>
           )}
+          </section>
           <button className="cta">
             {contest ? "Save contest settings" : "Create draft"}
           </button>

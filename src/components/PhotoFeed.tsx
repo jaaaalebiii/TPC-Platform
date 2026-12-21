@@ -5,6 +5,7 @@ import { session } from "@/server/access";
 import { categories } from "@/photography";
 import { PhotoDisplay } from "./PhotoDisplay";
 import { PhotoControls } from "./PhotoEditor";
+import { Avatar } from "./Avatar";
 
 export async function PhotoFeed({
   base,
@@ -108,7 +109,7 @@ export function PostCard({
           {post.caption}
         </Link>
         <small>
-          <PhotoCredit post={post} /> · {post.category} · {post.images.length}{" "}
+          <Avatar username={post.username} name={post.author} /> <PhotoCredit post={post} /> · {post.category} · {post.images.length}{" "}
           {post.images.length === 1 ? "photo" : "photos"} · {post.likes} likes
         </small>
       </figcaption>

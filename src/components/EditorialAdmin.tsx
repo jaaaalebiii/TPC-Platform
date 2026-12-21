@@ -3,6 +3,7 @@ import { editorial, type Announcement } from "@/server/editorial";
 import { requireAccount } from "@/server/access";
 import { EditorialForm } from "./EditorialForm";
 import { Preview } from "./Preview";
+import { formatIST, toISTInput } from "@/time";
 
 function AnnouncementEditor({ item }: { item?: Announcement }) {
   return (
@@ -37,16 +38,12 @@ function AnnouncementEditor({ item }: { item?: Announcement }) {
         </select>
       </label>
       <label>
-        Publish at (UTC)
+        Publish at (IST)
         <input
           type="datetime-local"
           name="publish_at"
           required
-          defaultValue={
-            item
-              ? new Date(item.publish_at).toISOString().slice(0, 16)
-              : undefined
-          }
+          defaultValue={toISTInput(item?.publish_at)}
         />
       </label>
     </EditorialForm>
@@ -74,8 +71,9 @@ export async function EditorialAdmin({
           <h2>New announcement</h2>
           <AnnouncementEditor />
           {data.announcements.slice(0, 20).map((item) => (
-            <article key={item.id}>
+            <article className="admin-section" key={item.id}>
               <h2>{item.title}</h2>
+              <p className="eyebrow">{item.audience} · {formatIST(item.publish_at)}</p>
               {item.retracted ? (
                 <p>Retracted</p>
               ) : (
@@ -124,7 +122,7 @@ export async function EditorialAdmin({
       {section === "moderation" && (
         <>
           {data.reports.slice(0, 20).map((item) => (
-            <article key={item.id}>
+            <article className="admin-section" key={item.id}>
               <h2>{item.comment ? "Comment report" : "Photograph report"}</h2>
               <p>{item.reason}</p>
               <Link href={`/photos/${item.post}`}>
@@ -157,7 +155,7 @@ export async function EditorialAdmin({
           <ul>
             {data.audit.map((event, index) => (
               <li key={index}>
-                {event.action} · {event.created} {event.reason}
+                {event.action} · {formatIST(event.created)} {event.reason}
               </li>
             ))}
           </ul>

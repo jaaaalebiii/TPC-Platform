@@ -14,6 +14,7 @@ import { EditorialForm } from "./EditorialForm";
 import { Preview } from "./Preview";
 import { isUuid } from "@/photography";
 import { eventDate } from "@/events";
+import { toISTInput } from "@/time";
 
 const roots = {
   public: "/events",
@@ -65,7 +66,7 @@ export function EventCards({
             {kinds[event.kind]} · {eventDate(event.starts)}
           </p>
           <p>{event.venue}</p>
-          <p>
+          <p className="status-badge">
             {event.stage === "scheduled"
               ? `${event.remaining} places available`
               : event.stage}
@@ -117,9 +118,6 @@ export async function EventList({
   );
 }
 
-function utc(value?: string) {
-  return value ? new Date(value).toISOString().slice(0, 16) : undefined;
-}
 function EventSettings({ event }: { event?: ClubEvent }) {
   return (
     <details className="contest-section">
@@ -194,39 +192,39 @@ function EventSettings({ event }: { event?: ClubEvent }) {
         </p>
         <div className="contest-pair">
           <label>
-            Registration opens (UTC)
+            Registration opens (IST)
             <input
               name="opens"
               type="datetime-local"
               required
-              defaultValue={utc(event?.opens)}
+              defaultValue={toISTInput(event?.opens)}
             />
           </label>
           <label>
-            Registration deadline (UTC)
+            Registration deadline (IST)
             <input
               name="deadline"
               type="datetime-local"
               required
-              defaultValue={utc(event?.deadline)}
+              defaultValue={toISTInput(event?.deadline)}
             />
           </label>
           <label>
-            Event starts (UTC)
+            Event starts (IST)
             <input
               name="starts"
               type="datetime-local"
               required
-              defaultValue={utc(event?.starts)}
+              defaultValue={toISTInput(event?.starts)}
             />
           </label>
           <label>
-            Event ends (UTC)
+            Event ends (IST)
             <input
               name="ends"
               type="datetime-local"
               required
-              defaultValue={utc(event?.ends)}
+              defaultValue={toISTInput(event?.ends)}
             />
           </label>
           <label>

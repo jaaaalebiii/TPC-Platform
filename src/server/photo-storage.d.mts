@@ -37,3 +37,14 @@ export function persistContestAttempt(
   }>,
   dependencies?: { store?: typeof objects; query?: typeof queryWorker },
 ): Promise<boolean>;
+export function persistAvatarAttempt(
+  owner: string,
+  key: string,
+  output: AsyncIterable<{
+    variant: "small" | "medium";
+    bytes: Buffer;
+    width: number;
+    height: number;
+  }>,
+  dependencies?: { store?: typeof objects; query?: typeof queryWorker },
+): Promise<boolean>;

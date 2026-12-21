@@ -8,6 +8,7 @@ import { database } from "../scripts/db.mjs";
 import { asAdmin } from "./session";
 
 const base = "http://127.0.0.1:3100";
+test.use({ timezoneId: "America/Los_Angeles" });
 async function participant(label: string) {
   const account = await identity();
   const username = "m4_" + account.id.slice(0, 8);
@@ -25,8 +26,8 @@ async function participant(label: string) {
 async function login(context: BrowserContext, token: string) {
   await context.addCookies([{ name: "tpc-session", value: token, url: base }]);
 }
-const utc = (milliseconds: number) =>
-  new Date(milliseconds).toISOString().slice(0, 16);
+const ist = (milliseconds: number) =>
+  new Date(milliseconds + 330 * 60_000).toISOString().slice(0, 16);
 
 test("private submission recovery, independent judging and consent-controlled results", async ({
   page,
@@ -46,13 +47,16 @@ test("private submission recovery, independent judging and consent-controlled re
   await page.getByLabel("Contest name").fill(name);
   await page.getByLabel("Theme").fill("Reflected light");
   await page.getByLabel("Rules").fill("Submit original synthetic photographs.");
-  await page.getByLabel("Opens (UTC)").fill(utc(Date.now() + 3600000));
-  await page.getByLabel("Closes (UTC)").fill(utc(Date.now() + 7200000));
+  const opens = ist(Date.now() + 3600000), closes = ist(Date.now() + 7200000);
+  await page.getByLabel("Opens (IST)").fill(opens);
+  await page.getByLabel("Closes (IST)").fill(closes);
   await page.getByLabel("Entries per participant").fill("2");
   await expect(page.getByLabel("Use blind judging")).toBeChecked();
   await page.getByRole("button", { name: "Create draft" }).click();
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
   const contest = page.url().split("/").at(-1)!;
+  await page.getByText("Edit contest settings", { exact: true }).click();
+  await expect(page.getByLabel("Opens (IST)")).toHaveValue(opens);
   expect((await request.get(base + "/contests/" + contest)).status()).toBe(404);
   for (const judge of [judgeA, judgeB]) {
     await page.getByLabel("Verified member username").fill(judge.username);

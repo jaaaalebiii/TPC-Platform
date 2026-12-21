@@ -16,9 +16,11 @@ const scopeText = {
 export function PhotoFields({
   post,
   disabled = false,
+  prominent = false,
 }: {
   post?: Pick<Post, "caption" | "category" | "visibility"> | undefined;
   disabled?: boolean;
+  prominent?: boolean;
 }) {
   return (
     <fieldset className="photo-fields" disabled={disabled}>
@@ -42,16 +44,16 @@ export function PhotoFields({
           ))}
         </select>
       </label>
-      <label>
-        Visibility
+      {prominent ? <fieldset><legend>Who can see this post?</legend><div className="scope-choices">
+        {scopes.map((s) => <label key={s}>
+          <input type="radio" name="visibility" value={s} defaultChecked={(post?.visibility ?? "campus") === s} />
+          <span><strong>{scopeText[s]}</strong><small>{s === "public" ? "Anyone" : s === "campus" ? "Verified members" : "Only you"}</small></span>
+        </label>)}
+      </div></fieldset> : <label>Visibility
         <select name="visibility" defaultValue={post?.visibility ?? "campus"}>
-          {scopes.map((s) => (
-            <option key={s} value={s}>
-              {scopeText[s]}
-            </option>
-          ))}
+          {scopes.map((s) => <option key={s} value={s}>{scopeText[s]}</option>)}
         </select>
-      </label>
+      </label>}
     </fieldset>
   );
 }
@@ -78,17 +80,18 @@ export function UploadPhotos({ account }: { account: string }) {
   const [checking, setChecking] = useState(false);
   const [progress, setProgress] = useState(0);
   const [cancelling, setCancelling] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const controller = useRef<AbortController | null>(null);
+  const selectedRef = useRef<Selection[]>([]);
   const mounted = useRef(true);
   const draft = active?.state === "draft" ? active : null;
   const needsFiles = !draft || draft.images.some((image) => !image.ready);
   const legacy = draft?.images.some((image) => !image.ready && !image.hash);
 
-  useEffect(
-    () => () => selection.forEach(({ url }) => URL.revokeObjectURL(url)),
-    [selection],
-  );
+  useEffect(() => { selectedRef.current = selection; }, [selection]);
+  useEffect(() => () => selectedRef.current.forEach(({ url }) => URL.revokeObjectURL(url)), []);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -133,6 +136,7 @@ export function UploadPhotos({ account }: { account: string }) {
 
   function select(item: PendingUpload | null) {
     form.current?.reset();
+    selection.forEach(({ url }) => URL.revokeObjectURL(url));
     setActive(item);
     setSelection([]);
     setMessage("");
@@ -140,8 +144,8 @@ export function UploadPhotos({ account }: { account: string }) {
     setProgress(0);
   }
 
-  async function choose(input: HTMLInputElement) {
-    const files = Array.from(input.files ?? []);
+  async function choose(files: File[]) {
+    selection.forEach(({ url }) => URL.revokeObjectURL(url));
     setSelection([]);
     setError(false);
     setMessage("");
@@ -158,7 +162,7 @@ export function UploadPhotos({ account }: { account: string }) {
           })),
         );
     } catch (reason) {
-      input.value = "";
+      if (fileInput.current) fileInput.current.value = "";
       setMessage(notice(reason));
       setError(true);
     } finally {
@@ -374,22 +378,41 @@ export function UploadPhotos({ account }: { account: string }) {
             <p>All photographs are ready. Continue to publish the post.</p>
           )}
           {needsFiles && !legacy && (
-            <label>
-              Photographs
-              <input
+            <div className="drop-zone" data-dragging={dragging}
+              onDragEnter={(event) => { event.preventDefault(); setDragging(true); }}
+              onDragOver={(event) => event.preventDefault()}
+              onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false); }}
+              onDrop={(event) => {
+                event.preventDefault(); setDragging(false);
+                if (!busy && !checking && !cancelling) void choose(Array.from(event.dataTransfer.files));
+              }}>
+              <p>Drag photographs here or choose files</p>
+              <label>Photographs
+              <input ref={fileInput}
                 type="file"
                 multiple
                 accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp"
                 required={!selection.length}
                 disabled={busy || cancelling || checking}
-                onChange={(event) => void choose(event.currentTarget)}
+                onChange={(event) => void choose(Array.from(event.currentTarget.files ?? []))}
               />
-            </label>
+              </label><small>File picker remains available for keyboard and touch.</small>
+            </div>
           )}
           {!!selection.length && (
             <div className="photo-previews">
               {selection.map(({ url, file }) => (
-                <PreviewItem key={url} url={url} name={file.name} />
+                <PreviewItem key={url} url={url} name={file.name} onRemove={() => {
+                  if (draft) {
+                    selection.forEach((item) => URL.revokeObjectURL(item.url));
+                    setSelection([]);
+                    setMessage("Reselect every original photograph to resume this draft.");
+                  } else {
+                    URL.revokeObjectURL(url);
+                    setSelection((items) => items.filter((item) => item.url !== url));
+                  }
+                  if (fileInput.current) fileInput.current.value = "";
+                }} />
               ))}
             </div>
           )}
@@ -405,6 +428,7 @@ export function UploadPhotos({ account }: { account: string }) {
                 : undefined
             }
             disabled={!!draft || busy || checking || cancelling}
+            prominent
           />
           {(busy || progress > 0) && (
             <progress aria-label="Upload progress" value={progress} max={100} />
@@ -439,7 +463,7 @@ export function UploadPhotos({ account }: { account: string }) {
   );
 }
 
-function PreviewItem({ url, name }: { url: string; name: string }) {
+function PreviewItem({ url, name, onRemove }: { url: string; name: string; onRemove: () => void }) {
   // The browser owns this temporary blob URL. The upload sends the original file.
   return (
     <figure>
@@ -451,6 +475,7 @@ function PreviewItem({ url, name }: { url: string; name: string }) {
         alt={`Preview of ${name}`}
       />
       <figcaption>{name}</figcaption>
+      <button type="button" onClick={onRemove} aria-label={`Remove ${name}`}>Remove</button>
     </figure>
   );
 }

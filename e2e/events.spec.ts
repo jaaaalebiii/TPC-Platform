@@ -5,7 +5,8 @@ import { database } from "../scripts/db.mjs";
 import { asAdmin } from "./session";
 
 const base = "http://127.0.0.1:3100";
-const utc = (ms: number) => new Date(ms).toISOString().slice(0, 16);
+test.use({ timezoneId: "America/Los_Angeles" });
+const ist = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0, 16);
 async function student(label: string, context: BrowserContext) {
   const user = await identity();
   const username = "m6_" + user.id.slice(0, 8);
@@ -43,16 +44,18 @@ test("event registration, waitlist promotion, attendance and private CSV", async
     .getByLabel("Schedule", { exact: true })
     .fill("Introduction and camera practice");
   const now = Date.now();
-  await page.getByLabel("Registration opens (UTC)").fill(utc(now - 120000));
-  await page.getByLabel("Registration deadline (UTC)").fill(utc(now + 3600000));
-  await page.getByLabel("Event starts (UTC)").fill(utc(now + 7200000));
-  await page.getByLabel("Event ends (UTC)").fill(utc(now + 10800000));
+  await page.getByLabel("Registration opens (IST)").fill(ist(now - 120000));
+  await page.getByLabel("Registration deadline (IST)").fill(ist(now + 3600000));
+  await page.getByLabel("Event starts (IST)").fill(ist(now + 7200000));
+  await page.getByLabel("Event ends (IST)").fill(ist(now + 10800000));
   await page.getByLabel("Capacity").fill("1");
   await page.getByRole("button", { name: "Create draft" }).click();
   await expect(
     page.getByRole("heading", { name: title, level: 1 }),
   ).toBeVisible();
   const id = page.url().split("/").at(-1)!;
+  await page.getByText("Edit event", { exact: true }).click();
+  await expect(page.getByLabel("Event starts (IST)")).toHaveValue(ist(now + 7200000));
   expect((await request.get(base + "/events/" + id)).status()).toBe(404);
   await page.getByRole("button", { name: "Schedule event" }).click();
   await expect(page.getByText(/^Status scheduled/)).toBeVisible();
@@ -109,6 +112,7 @@ test("event registration, waitlist promotion, attendance and private CSV", async
     expect(csv).toContain(b.username);
     expect(csv).not.toContain(a.email);
     expect(csv).not.toContain(b.email);
+    expect(csv).toContain("registered_at_ist");
     await db.query(
       "update events.event set deadline=clock_timestamp()-interval '2 seconds',starts=clock_timestamp()-interval '1 second' where id=$1",
       [id],

@@ -7,9 +7,11 @@ import { areas, links, type Area } from "@/routes";
 
 export function Disclosure({
   label,
+  icon,
   children,
 }: {
   label: string;
+  icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -29,6 +31,7 @@ export function Disclosure({
     >
       <button ref={trigger} aria-expanded={open} onClick={() => setOpen(!open)}>
         {label === "Menu" ? open ? <X /> : <Menu /> : null}
+        {icon}
         {label}
         {label !== "Menu" && <ChevronDown size={16} />}
       </button>

@@ -1,4 +1,4 @@
-import { MemberForm } from "@/components/IdentityForms";
+import { MemberForm, AvatarModeration } from "@/components/IdentityForms";
 import { directory, requireAccount } from "@/server/access";
 import Link from "next/link";
 export const metadata = { title: "Members" };
@@ -21,11 +21,10 @@ export default async function Page({
       </p>
       {!members.length && <p>No members on this page.</p>}
       {members.slice(0, 20).map((member) => (
-        <MemberForm
-          key={member.id + member.title + member.status}
-          member={member}
-          self={actor.id === member.id}
-        />
+        <div className="member-card" key={member.id + member.title + member.status}>
+          <MemberForm member={member} self={actor.id === member.id} />
+          <AvatarModeration member={member} />
+        </div>
       ))}
       <nav aria-label="Directory pages" className="gap-4">
         {page > 1 && (

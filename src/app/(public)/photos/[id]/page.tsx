@@ -6,6 +6,8 @@ import { PhotoCredit } from "@/components/PhotoFeed";
 import { PhotoDisplay } from "@/components/PhotoDisplay";
 import { PhotoControls } from "@/components/PhotoEditor";
 import { EditorialForm, ReportContent } from "@/components/EditorialForm";
+import { Avatar } from "@/components/Avatar";
+import { formatIST } from "@/time";
 export const metadata = { title: "Photograph" };
 export default async function PhotoPage({
   params,
@@ -27,7 +29,7 @@ export default async function PhotoPage({
       <p className="tag">{post.category}</p>
       <h1>{post.caption}</h1>
       <p>
-        <PhotoCredit post={post} /> · {post.likes} likes
+        <Avatar username={post.username} name={post.author} /> <PhotoCredit post={post} /> · {formatIST(post.published)} · {post.likes} likes
       </p>
       {post.images.map((image, i) => (
         <figure key={image.id}>
@@ -81,7 +83,7 @@ export default async function PhotoPage({
       {comments.length ? (
         comments.map((comment) => (
           <article key={comment.id} className="photo-comment">
-            <strong>{comment.author ?? "TPC member"}</strong>
+            <Avatar username={comment.username} name={comment.author} /> <strong>{comment.author ?? "TPC member"}</strong> <small>{formatIST(comment.created)}</small>
             <p>{comment.body}</p>
             {viewer && <ReportContent post={id} comment={comment.id} />}
           </article>
