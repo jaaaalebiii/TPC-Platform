@@ -141,10 +141,13 @@ test("real mail OTP, resend, profile creation and editing, logout and session re
     0,
   );
   await page.getByText("My profile", { exact: true }).click();
+  await expect(page).toHaveURL("/student/profile");
+  await page.getByRole("link", { name: "Edit profile and picture" }).click();
+  await expect(page).toHaveURL("/student/profile/edit");
   await expect(page.getByLabel("Biography")).toHaveValue("Private " + username);
   await page.getByLabel("Display name").fill("Edited Synthetic");
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByRole("status")).toHaveText("Profile saved.");
+  await expect(page.locator("main form").getByRole("status")).toHaveText("Profile saved.");
   const response = await page.reload();
   expect(response?.headers()["cache-control"]).toMatch(/private.*no-store/);
   await expect(page.getByLabel("Display name")).toHaveValue("Edited Synthetic");
@@ -155,7 +158,7 @@ test("real mail OTP, resend, profile creation and editing, logout and session re
   await page.getByLabel("Who can see your profile?").selectOption("public");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.locator("main form")).toHaveAttribute("aria-busy", "false");
-  await expect(page.getByRole("status")).toHaveText("Profile saved.");
+  await expect(page.locator("main form").getByRole("status")).toHaveText("Profile saved.");
   const publicView = await request.get(profileUrl);
   expect(publicView.status()).toBe(200);
   expect(publicView.headers()["cache-control"]).toMatch(/private.*no-store/);
@@ -165,7 +168,7 @@ test("real mail OTP, resend, profile creation and editing, logout and session re
   await page.getByLabel("Who can see your profile?").selectOption("private");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.locator("main form")).toHaveAttribute("aria-busy", "false");
-  await expect(page.getByRole("status")).toHaveText("Profile saved.");
+  await expect(page.locator("main form").getByRole("status")).toHaveText("Profile saved.");
   const withdrawn = await request.get(profileUrl);
   expect(withdrawn.status()).toBe(404);
   expect(await withdrawn.text()).not.toContain("Private " + username);

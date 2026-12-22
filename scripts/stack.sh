@@ -2,8 +2,9 @@
 set -euo pipefail
 umask 077
 [[ $(uname -sm) == "Linux x86_64" && $(id -u) != 0 ]]
-read -r instance owner authpw restpw signing
+read -r instance owner authpw restpw signing stack_mode
 [[ $instance =~ ^[a-f0-9]{16}$ ]]
+[[ $stack_mode == test || $stack_mode == local ]]
 root="$HOME/.local/share/tpc-m2"
 mkdir -p "$root"; cd "$root"
 install_archive(){
@@ -50,7 +51,11 @@ export GOTRUE_JWT_SECRET="$signing" GOTRUE_JWT_AUD=authenticated GOTRUE_JWT_DEFA
 export GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_MAILER_AUTOCONFIRM=false GOTRUE_MAILER_OTP_LENGTH=6 GOTRUE_MAILER_OTP_EXP=300
 export GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:55436/code GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://127.0.0.1:55436/code
 export GOTRUE_SMTP_ADMIN_EMAIL=tpc@example.invalid GOTRUE_SMTP_HOST=127.0.0.1 GOTRUE_SMTP_PORT=55435 GOTRUE_SMTP_MAX_FREQUENCY=10s
-export GOTRUE_RATE_LIMIT_EMAIL_SENT=100 GOTRUE_RATE_LIMIT_OTP=100 GOTRUE_RATE_LIMIT_VERIFY=60
+if [[ $stack_mode == test ]]; then
+ export GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 GOTRUE_RATE_LIMIT_OTP=1000 GOTRUE_RATE_LIMIT_VERIFY=1000
+else
+ export GOTRUE_RATE_LIMIT_EMAIL_SENT=100 GOTRUE_RATE_LIMIT_OTP=100 GOTRUE_RATE_LIMIT_VERIFY=60
+fi
 "$root/auth" migrate >migration.log 2>&1 || { echo "Auth migration failed" >&2;exit 1; }
 echo AUTH_READY
 read -r step; [[ $step == rest ]]

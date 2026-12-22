@@ -109,7 +109,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
   }
   return (
     <form className="identity" action={save} aria-busy={pending}>
-      <h2>{profile ? "Edit profile" : "Create your profile"}</h2>
+      {profile ? <h2>Edit profile</h2> : <h1>Create your profile</h1>}
       <label>
         Username
         <input

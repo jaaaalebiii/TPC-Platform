@@ -36,7 +36,7 @@ const child = spawn(
   { stdio: ["pipe", "pipe", "inherit"] },
 );
 const send = (message) => child.stdin.write(message + "\n");
-send([keys.id, keys.owner, keys.auth, keys.rest, keys.signing].join(" "));
+send([keys.id, keys.owner, keys.auth, keys.rest, keys.signing, test ? "test" : "local"].join(" "));
 let migrated = false,
   ready = false;
 child.stdout.on("data", (b) => {

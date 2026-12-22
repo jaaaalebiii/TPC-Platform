@@ -787,8 +787,8 @@ aside [aria-current] {
 }
 .hero:before {
   background:
-    linear-gradient(90deg, rgb(5 5 5 / 91%) 0%, rgb(5 5 5 / 70%) 32%, rgb(5 5 5 / 18%) 78%),
-    linear-gradient(0deg, rgb(5 5 5 / 88%) 0%, transparent 38%);
+    linear-gradient(90deg, rgb(5 5 5 / 96%) 0%, rgb(5 5 5 / 82%) 32%, rgb(5 5 5 / 28%) 78%),
+    linear-gradient(0deg, rgb(5 5 5 / 96%) 0%, rgb(5 5 5 / 68%) 30%, transparent 55%);
 }
 .heroCopy:before,
 .controls:before { content: none; }
@@ -893,7 +893,7 @@ aside [aria-current] {
 .scope-choices label:has(input:checked) { border-color: #ff9188; background: #35201e; }
 .scope-choices small { font-size: .78rem; }
 @media (max-width: 650px) {
-  .hero:before { background: linear-gradient(0deg, rgb(4 4 4 / 93%) 0%, rgb(4 4 4 / 60%) 55%, rgb(4 4 4 / 28%) 100%); }
+  .hero:before { background: linear-gradient(0deg, rgb(4 4 4 / 96%) 0%, rgb(4 4 4 / 78%) 55%, rgb(4 4 4 / 60%) 100%); }
   .heroCopy { align-self: stretch; }
   .home-section { padding-block: 2.2rem; }
   .home-notices { grid-template-columns: 1fr; }
