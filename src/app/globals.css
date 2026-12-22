@@ -888,10 +888,62 @@ aside [aria-current] {
 .photo-previews { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: .75rem; }
 .photo-previews figure { border: 1px solid var(--line-soft); padding: .45rem; }
 .photo-previews button { min-height: 36px; font-size: .85rem; text-decoration: underline; }
-.scope-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem; }
-.scope-choices label { display: flex; align-items: start; gap: .55rem; border: 1px solid var(--line-soft); padding: .7rem; cursor: pointer; }
-.scope-choices label:has(input:checked) { border-color: #ff9188; background: #35201e; }
-.scope-choices small { font-size: .78rem; }
+
+.scope-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.scope-choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.scope-choices input[type="radio"] {
+  flex: 0 0 1.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  min-width: 1.15rem;
+  margin: 0;
+  accent-color: #e03229;
+}
+
+.scope-choices label span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.scope-choices strong {
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.scope-choices small {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #c8c4c0;
+}
+
+.scope-choices label:has(input:checked) {
+  border-color: #ff9188;
+  background: #35201e;
+}
+
+@media (max-width: 750px) {
+  .scope-choices {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 650px) {
   .hero:before { background: linear-gradient(0deg, rgb(4 4 4 / 96%) 0%, rgb(4 4 4 / 78%) 55%, rgb(4 4 4 / 60%) 100%); }
   .heroCopy { align-self: stretch; }
