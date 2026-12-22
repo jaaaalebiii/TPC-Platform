@@ -8,6 +8,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
+import { createCloudObjects } from "./cloud-objects.mjs";
 
 export const variants = { small: 400, medium: 1000, large: 2400 };
 const extensions = {
@@ -26,7 +27,7 @@ function filename(key, variant) {
 }
 // Only the application and local maintenance process have filesystem access.
 // Each processing lease owns a fresh immutable set of object keys.
-export const objects = {
+const localObjects = {
   async put(key, variant, bytes) {
     await mkdir(root, { recursive: true, mode: 0o700 });
     await writeFile(join(root, filename(key, variant)), bytes, {
@@ -69,26 +70,56 @@ export const objects = {
     return result;
   },
 };
+export const objects = process.env.TPC_SUPABASE_URL
+  ? createCloudObjects({ url: process.env.TPC_SUPABASE_URL, key: process.env.TPC_SUPABASE_SERVICE_ROLE_KEY })
+  : localObjects;
 let pool;
 export async function queryWorker(sql, args) {
   if (!pool) {
-    const { password } = JSON.parse(
-      await readFile(
-        join(process.cwd(), ".tpc", "media-" + namespace + ".json"),
-        "utf8",
-      ),
-    );
-    pool ??= new pg.Pool({
-      host: "127.0.0.1",
-      port: 55432,
-      database: "postgres",
-      user: "tpc_photo_worker",
-      password,
-      max: 2,
-      connectionTimeoutMillis: 3000,
-      statement_timeout: 10000,
-      allowExitOnIdle: true,
-    });
+    if (process.env.TPC_SUPABASE_URL) {
+      const connection = new URL(process.env.TPC_WORKER_DATABASE_URL ?? "");
+      if (
+        connection.protocol !== "postgresql:" ||
+        !/^tpc_photo_worker(?:\.[a-z0-9]+)?$/.test(connection.username) ||
+        !connection.password ||
+        connection.search ||
+        connection.hash ||
+        !connection.hostname ||
+        ["127.0.0.1", "localhost"].includes(connection.hostname)
+      )
+        throw Error("Hosted media worker requires a dedicated PostgreSQL URL");
+      pool = new pg.Pool({
+        connectionString: connection.toString(),
+        ssl: {
+          rejectUnauthorized: true,
+          ...(process.env.TPC_DATABASE_CA_PEM
+            ? { ca: process.env.TPC_DATABASE_CA_PEM }
+            : {}),
+        },
+        max: 2,
+        connectionTimeoutMillis: 5000,
+        statement_timeout: 10000,
+        allowExitOnIdle: true,
+      });
+    } else {
+      const { password } = JSON.parse(
+        await readFile(
+          join(process.cwd(), ".tpc", "media-" + namespace + ".json"),
+          "utf8",
+        ),
+      );
+      pool ??= new pg.Pool({
+        host: "127.0.0.1",
+        port: 55432,
+        database: "postgres",
+        user: "tpc_photo_worker",
+        password,
+        max: 2,
+        connectionTimeoutMillis: 3000,
+        statement_timeout: 10000,
+        allowExitOnIdle: true,
+      });
+    }
   }
   return pool.query(sql, args);
 }

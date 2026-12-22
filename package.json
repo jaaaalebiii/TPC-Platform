@@ -11,6 +11,7 @@
     "build": "next build",
     "prestart": "node scripts/purge-image-cache.mjs",
     "start": "next start -H 127.0.0.1",
+    "start:hosted": "node scripts/hosted-start.mjs",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --dir tests",

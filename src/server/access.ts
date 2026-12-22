@@ -3,7 +3,8 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { institutional, titles, type Member, type Profile } from "@/identity";
-import { serviceEndpoint } from "@/service-endpoints";
+import { betaAllowed } from "@/beta";
+import { serviceEndpoint, serviceHeaders } from "@/service-endpoints";
 
 export const cookie = "tpc-session";
 export function request(
@@ -22,6 +23,7 @@ export function request(
       signal: AbortSignal.timeout(8000),
       headers: {
         "Content-Type": "application/json",
+        ...serviceHeaders(),
         ...(token ? { Authorization: "Bearer " + token } : {}),
         ...(path.startsWith("profiles") && body
           ? { Prefer: "return=minimal,count=exact" }
@@ -46,7 +48,7 @@ export async function verified(token: string) {
   const result = await request("auth", "user", token);
   if (!result.ok) return null;
   const user = await result.json();
-  if (!user.email_confirmed_at || !institutional(user.email ?? "")) return null;
+  if (!user.email_confirmed_at || !institutional(user.email ?? "") || !betaAllowed(user.email ?? "")) return null;
   const [member] = await rows<Member>("members?select=id,title,status", token);
   if (
     !member ||

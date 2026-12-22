@@ -11,6 +11,7 @@ import {
   ownProfile,
 } from "./access";
 import { institutional, parseProfile, titles, value } from "@/identity";
+import { betaAllowed } from "@/beta";
 
 const attempts = new Map<string, number[]>();
 function allow(key: string, limit: number, window: number) {
@@ -35,6 +36,7 @@ export async function login(_: Login, form: FormData): Promise<Login> {
     error: true,
   });
   if (!email) return fail("Use your @sitpune.edu.in email address.");
+  if (!betaAllowed(email)) return fail("This preview is limited to approved committee testers.");
   const checking = mode === "verify";
   const code = value(form, "code");
   if (checking && !/^\d{6}$/.test(code)) return fail("Enter all six digits.");
