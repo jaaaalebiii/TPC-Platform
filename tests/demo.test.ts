@@ -15,7 +15,8 @@ test("filters without mutating the catalogue", () => {
 });
 test("all navigation targets are distinct local paths", () => {
   const pages = Object.values(links).flat();
-  expect(new Set(pages.map((p) => p.href)).size).toBe(18);
+  expect(new Set(pages.map((p) => p.href)).size).toBe(19);
+  expect(pages.map((p) => p.href)).toContain("/members");
   for (const page of pages) expect(page.href).toMatch(/^\/(?:[a-z-]+\/?)*$/);
 });
 

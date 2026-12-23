@@ -1,25 +1,36 @@
 "use client";
 import { useCallback, useState } from "react";
+import type { ReactNode } from "react";
 import type { Photo } from "@/server/photo-data";
 export function PhotoDisplay({
   photo,
   alt,
   detail = false,
+  eager = false,
+  onStatusChange,
+  renderFailure,
 }: {
   photo: Photo;
   alt: string;
   detail?: boolean;
+  eager?: boolean;
+  onStatusChange?: (status: "loading" | "ready" | "failed") => void;
+  renderFailure?: (retry: () => void) => ReactNode;
 }) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const updateState = useCallback((next: "loading" | "ready" | "failed") => {
+    setState(next);
+    onStatusChange?.(next);
+  }, [onStatusChange]);
   // A cached image or an early failure may finish before hydration attaches events.
   const observe = useCallback((image: HTMLImageElement | null) => {
     if (image?.complete)
       queueMicrotask(() => {
         if (image.isConnected)
-          setState(image.naturalWidth ? "ready" : "failed");
+          updateState(image.naturalWidth ? "ready" : "failed");
       });
-  }, []);
+  }, [updateState]);
   const url = (variant: string) =>
     `/media/${photo.id}/${variant}` + (attempt ? `?retry=${attempt}` : "");
   const sources = (
@@ -54,18 +65,23 @@ export function PhotoDisplay({
       style={{ aspectRatio: photo.width + "/" + photo.height }}
     >
       {state === "failed" ? (
-        <div role="alert">
-          Could not load this photograph.{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setAttempt((n) => n + 1);
-              setState("loading");
-            }}
-          >
-            Retry
-          </button>
-        </div>
+        renderFailure ? renderFailure(() => {
+          setAttempt((n) => n + 1);
+          updateState("loading");
+        }) : (
+          <div role="alert">
+            Could not load this photograph.{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setAttempt((n) => n + 1);
+                updateState("loading");
+              }}
+            >
+              Retry
+            </button>
+          </div>
+        )
       ) : (
         <>
           {state === "loading" && (
@@ -85,10 +101,11 @@ export function PhotoDisplay({
                 ? "(max-width: 700px) 89vw, 900px"
                 : "(max-width: 650px) 89vw, (max-width: 940px) 44vw, 30vw"
             }
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : "auto"}
             alt={alt}
-            onLoad={() => setState("ready")}
-            onError={() => setState("failed")}
+            onLoad={() => updateState("ready")}
+            onError={() => updateState("failed")}
           />
         </>
       )}

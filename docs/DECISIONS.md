@@ -42,6 +42,10 @@ Only the latest audited hide of a photograph or comment may be restored from its
 
 Use Asia/Kolkata for all displayed and edited club times while retaining UTC storage and deadline enforcement. Profile pictures inherit profile visibility, with a separate committee moderation flag and private, no-store variants. Keep public showcases editorial and functional administration compact. See [M7B](M7B.md).
 
+## 2026-12-23 - M8 Phase 2 members showcase
+
+No approved public committee directory exists. Use a separate curated module for supplied preview names and titles; require explicit public approval before showing portrait, social, interests or profile-link fields. Do not treat beta identities or the private committee directory as public content. Use CSS hex clipping and native controls, with a simplified stacked mobile layout and reduced-motion support. See [M8 Members](M8-MEMBERS.md).
+
 ## 2026-12-21 - Isolated Windows demonstration launcher
 
 The ZIP launcher uses the existing local services, migrations, OTP and media pipeline with a separate `demo` credential file, database instance identifier and object namespace. It refuses occupied fixed loopback ports rather than attaching to a developer stack. Synthetic identities and content are stable across launches; reset requires typed confirmation and removes only that demo namespace. See [Quickstart](../QUICKSTART.md).

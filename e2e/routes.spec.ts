@@ -19,7 +19,17 @@ test("each documented route has its own content, headings, navigation and access
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(
         page.getByRole("heading", { level: 1 }),
-      ).toHaveAccessibleName(path === "/" ? /The Photography\s*Club\./ : path === "/student/profile" ? "Synthetic photographer" : label);
+      ).toHaveAccessibleName(
+        path === "/"
+          ? /The Photography\s*Club\./
+          : path === "/student/profile"
+            ? "Synthetic photographer"
+            : path === "/about"
+              ? "More than photographs. A way of seeing."
+                : path === "/members"
+                  ? "The people behind the lens."
+              : label,
+      );
       await expect(page.locator("main")).toContainText(content);
       await expect(page.getByText(/Synthetic data/)).toBeVisible();
       if (path === "/sign-in")
@@ -66,7 +76,26 @@ test("each documented route has its own content, headings, navigation and access
         await expect(page.locator("main .tag")).toHaveText(
           /Institutional access/,
         );
-      else if (path !== "/")
+      else if (path === "/about") {
+        await expect(
+          page.getByRole("link", { name: "Explore photographs" }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: "Life through our lenses." }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: "Made by many eyes." }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole("link", { name: "Meet the collective" }),
+        ).toHaveAttribute("href", "/members");
+      } else if (path === "/members") {
+        await expect(page.getByTestId("member-tile")).toHaveCount(3);
+        await expect(page.getByText("Portrait pending approval")).toHaveCount(3);
+        await expect(page.getByRole("link", { name: /Instagram for/ })).toHaveCount(0);
+        await expect(page.locator('a[href^="/people/"]')).toHaveCount(0);
+        expect(await page.locator("main").innerText()).not.toMatch(/@sitpune\.edu\.in/i);
+      } else if (path !== "/")
         await expect(page.locator("main .tag")).toContainText(
           area +
             (["/student", "/student/upload", "/explore"].includes(path)

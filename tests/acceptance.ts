@@ -18,8 +18,9 @@ export const expectations = [
     "/about",
     "Public site",
     "About",
-    "Club contact details are awaiting confirmation.",
+    "A campus photography community",
   ],
+  ["/members", "Public site", "Members", "The people behind the lens."],
   ["/sign-in", "Public site", "Sign in", "Use your @sitpune.edu.in email"],
   ["/student", "Student community", "Discover", "Last Bus Home"],
   [

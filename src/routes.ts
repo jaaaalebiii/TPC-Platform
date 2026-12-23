@@ -21,6 +21,7 @@ export const links = {
     { href: "/contests", label: "Contests" },
     { href: "/events", label: "Events" },
     { href: "/about", label: "About" },
+    { href: "/members", label: "Members" },
     { href: "/sign-in", label: "Sign in" },
   ],
   student: [
