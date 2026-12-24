@@ -1,6 +1,6 @@
 // Independent M1 contract. Do not derive these expectations from application code.
 export const expectations = [
-  ["/", "Public site", "Home", "Recent photographs"],
+  ["/", "Public site", "Home", "A few frames"],
   ["/explore", "Public site", "Explore", "Crossing Lines"],
   [
     "/contests",

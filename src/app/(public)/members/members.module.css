@@ -1,4 +1,4 @@
-.page {
+﻿.page {
   --canvas: #f3ede2;
   --ink: #25241f;
   --clay: #804633;
@@ -30,7 +30,7 @@
 .issueMark,
 .backIndex,
 .privacyNote {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-meta);
   font-size: 0.72rem;
   line-height: 1.5;
   letter-spacing: 0.11em;
@@ -228,7 +228,7 @@
   gap: 7px;
   color: var(--olive);
   background: rgb(255 252 246 / 74%);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-meta);
   font-size: clamp(0.5rem, 0.7vw, 0.62rem);
   letter-spacing: 0.04em;
   line-height: 1.35;
@@ -253,7 +253,7 @@
 .frontRole {
   margin-top: 5px;
   color: var(--olive);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-meta);
   font-size: 0.63rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -569,4 +569,47 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Display hierarchy stays distinct from functional member details. */
+.hero h1 {
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  line-height: 0.96;
+}
+
+.sectionHeading h2,
+.closing h2 {
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.sectionHeading h2 em,
+.closing h2 em {
+  color: inherit;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.eyebrow,
+.privacyNote {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.frontRole {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 550;
+  letter-spacing: 0.015em;
+  text-transform: none;
+}
+
+.back h2 {
+  font-family: var(--font-body);
+  font-weight: 650;
 }

@@ -46,6 +46,18 @@ Use Asia/Kolkata for all displayed and edited club times while retaining UTC sto
 
 No approved public committee directory exists. Use a separate curated module for supplied preview names and titles; require explicit public approval before showing portrait, social, interests or profile-link fields. Do not treat beta identities or the private committee directory as public content. Use CSS hex clipping and native controls, with a simplified stacked mobile layout and reduced-motion support. See [M8 Members](M8-MEMBERS.md).
 
+## 2026-12-23 - M8 Phase 3 editorial homepage
+
+Replace the fixture slideshow with the existing public-only photo feed and continue rendering each image through the visibility-checking media endpoint. Use existing public editorial and event sources for notices, published results and events. Keep home content empty states explicit; do not invent activity when public data is absent. See [M8 Homepage](M8-HOMEPAGE.md).
+
+## 2026-12-23 - M8 Phase 3B temporary design references
+
+Unapproved reference photographs stay in an ignored local directory and are served only through a fixed-ID, loopback, development-only endpoint behind an explicit opt-in. Production and the normal homepage path always use the real public media pipeline. Do not copy reference bytes into `public/`, application imports, Supabase or a deployable artifact. See [M8 reference review](M8-REFERENCE-REVIEW.md).
+
+## 2026-12-23 - M8 Phase 3D typography
+
+Use Bricolage Grotesque for display, IBM Plex Sans for body and controls, Newsreader selectively for photographic/editorial details, and IBM Plex Mono for factual publication metadata. Self-host Latin WOFF2 assets with `next/font/local`, keep copy proposals separate from applied copy, and avoid making every emphasis a terracotta italic. See [M8 typography](M8-TYPOGRAPHY.md).
+
 ## 2026-12-21 - Isolated Windows demonstration launcher
 
 The ZIP launcher uses the existing local services, migrations, OTP and media pipeline with a separate `demo` credential file, database instance identifier and object namespace. It refuses occupied fixed loopback ports rather than attaching to a developer stack. Synthetic identities and content are stable across launches; reset requires typed confirmation and removes only that demo namespace. See [Quickstart](../QUICKSTART.md).

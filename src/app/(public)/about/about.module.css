@@ -1,4 +1,4 @@
-.page {
+﻿.page {
   --canvas: #f3ede2;
   --ink: #25241f;
   --terracotta: #ac654b;
@@ -33,7 +33,7 @@
 .committeeLabel > span,
 .galleryEmpty > span,
 .colophon {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-meta);
   font-size: 0.72rem;
   line-height: 1.4;
   letter-spacing: 0.12em;
@@ -256,7 +256,7 @@
 .unavailableIndex,
 .frameIndex {
   color: var(--olive);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-meta);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   line-height: 1.5;
@@ -465,7 +465,7 @@
   flex-wrap: wrap;
   gap: 4px 9px;
   color: #59564d;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-meta);
   font-size: 0.68rem;
   letter-spacing: 0.025em;
   text-transform: uppercase;
@@ -618,7 +618,7 @@
 .contactLine strong {
   margin-right: 5px;
   color: var(--terracotta-deep);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-meta);
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -632,6 +632,10 @@
 }
 
 @media (max-width: 900px) {
+  .heroHeadline > em {
+    white-space: normal;
+  }
+
   .heroGrid {
     grid-template-columns: minmax(0, 1.05fr) minmax(260px, 0.95fr);
     gap: 35px;
@@ -837,4 +841,61 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Editorial display, readable sans, and Newsreader reserved for select copy. */
+.heroCopy h1 {
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.sectionLead h2,
+.galleryHeading h2,
+.committeeContent h2,
+.invitation h2 {
+  font-weight: 570;
+  letter-spacing: -0.032em;
+  line-height: 0.98;
+}
+
+.heroCopy h1 em,
+.sectionLead h2 em,
+.galleryHeading h2 em,
+.committeeContent h2 em,
+.invitation h2 em {
+  color: inherit;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.heroCopy h1 em {
+  color: var(--terracotta-deep);
+  font-family: var(--font-editorial);
+  font-size: 0.84em;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.captionTitle,
+.heroCredit a {
+  font-family: var(--font-editorial);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 550;
+  letter-spacing: 0.015em;
+  text-transform: none;
+}
+
+.colophon {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  letter-spacing: 0;
+  text-transform: none;
 }

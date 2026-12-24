@@ -10,3 +10,6 @@ coverage/
 *.log
 
 .tpc/
+
+# Temporary M8 Pinterest references; local design review only, never ship.
+design-references/m8/

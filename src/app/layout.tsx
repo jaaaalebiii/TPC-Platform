@@ -1,7 +1,5 @@
-import "@fontsource-variable/space-grotesk/index.css";
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./globals.css";
+import { tpcBody, tpcDisplay, tpcEditorial, tpcMetadata } from "./fonts";
 import logo from "../../branding/tpc-logo.webp";
 export const metadata = {
   title: { default: "TPC — The Photography Club", template: "%s · TPC" },
@@ -10,7 +8,10 @@ export const metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${tpcDisplay.variable} ${tpcBody.variable} ${tpcEditorial.variable} ${tpcMetadata.variable}`}
+    >
       <body>
         <a className="skip" href="#main">
           Skip to content

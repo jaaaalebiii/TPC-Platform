@@ -6,13 +6,17 @@
   --color-dim: #aaa9a6;
   --color-accent: #e63328;
   --color-line: #363636;
-  --font-display: "Instrument Serif", Georgia, serif;
-  --font-sans: "Space Grotesk Variable", Arial, sans-serif;
+  --font-display: var(--font-tpc-display);
+  --font-body: var(--font-tpc-body);
+  --font-interface: var(--font-body);
+  --font-editorial: var(--font-tpc-editorial);
+  --font-meta: var(--font-tpc-meta);
+  --font-sans: var(--font-body);
 }
 body {
   background: var(--color-ink);
   color: var(--color-paper);
-  font: 16px/1.55 var(--font-sans);
+  font: 16px/1.55 var(--font-body);
 }
 .wrap {
   width: min(89%, 1460px);

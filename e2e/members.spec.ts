@@ -69,6 +69,7 @@ test.describe("members collective", () => {
     await expect(page.getByRole("heading", { name: "Aryan Kapil" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Instagram for/ })).toHaveCount(0);
     await expect(page.locator('a[href^="/people/"]')).toHaveCount(0);
+    await page.waitForTimeout(450);
     const firstTile = page.getByTestId("member-tile").first();
     const firstTileBox = await firstTile.boundingBox();
     if (!firstTileBox) throw new Error("First member tile is not visible");

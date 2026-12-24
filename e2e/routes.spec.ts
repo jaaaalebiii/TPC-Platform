@@ -21,7 +21,7 @@ test("each documented route has its own content, headings, navigation and access
         page.getByRole("heading", { level: 1 }),
       ).toHaveAccessibleName(
         path === "/"
-          ? /The Photography\s*Club\./
+          ? "Every frame tells a story."
           : path === "/student/profile"
             ? "Synthetic photographer"
             : path === "/about"
