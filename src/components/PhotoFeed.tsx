@@ -147,8 +147,27 @@ export function PostCard({
           {post.caption}
         </Link>
         <small className={editorial ? styles.editorialCredit : undefined}>
-          <Avatar username={post.username} name={post.author} /> <PhotoCredit post={post} /> · {post.category} · {post.images.length}{" "}
-          {post.images.length === 1 ? "photo" : "photos"} · {post.likes} likes
+          {editorial ? (
+            <>
+              <span className={styles.editorialByline}>
+                <Avatar username={post.username} name={post.author} />
+                <span className={styles.editorialAttribution}>
+                  <PhotoCredit post={post} />
+                </span>
+              </span>
+              <span className={styles.editorialCategory}>{post.category}</span>
+            </>
+          ) : (
+            <>
+              <Avatar username={post.username} name={post.author} />{" "}
+              <PhotoCredit post={post} />
+              {[
+                post.category,
+                `${post.images.length} ${post.images.length === 1 ? "photo" : "photos"}`,
+                `${post.likes} likes`,
+              ].join(" \u00b7 ")}
+            </>
+          )}
         </small>
       </figcaption>
       {signedIn && <PhotoControls post={post} />}

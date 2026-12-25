@@ -64,6 +64,18 @@ test("Explore keeps public gallery filtering and editorial layout responsive", a
   expect(reducedMotion).toBe("0s");
 });
 
+test("Explore presents photograph titles and attribution without engagement totals", async ({
+  page,
+}) => {
+  await page.goto("/explore");
+  const firstCard = page.locator("[data-count] figure").first();
+  await expect(firstCard.locator("figcaption > a")).toBeVisible();
+  const metadata = firstCard.locator("figcaption small");
+  await expect(metadata).toBeVisible();
+  expect((await metadata.innerText()).trim()).not.toBe("");
+  expect(await metadata.innerText()).not.toMatch(/\blikes\b|\b\d+\s+photos?\b/i);
+});
+
 test("photo viewer keeps authorized media, supports keyboard and closes cleanly", async ({
   page,
 }, testInfo) => {
