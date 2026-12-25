@@ -1,0 +1,75 @@
+.page {
+  min-height: 80vh;
+  padding-block: clamp(24px, 4vw, 52px) clamp(72px, 9vw, 132px);
+  background: #f3ede2;
+  color: #25241f;
+}
+
+.content {
+  width: min(89%, 1460px);
+  margin-inline: auto;
+}
+
+.intro {
+  padding-top: 13px;
+  border-top: 1px solid #d7c7ad;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  color: #596144;
+  font-family: var(--font-meta);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  margin: clamp(54px, 8vw, 112px) 0 14px;
+  color: #804633;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+
+.intro h1 {
+  max-width: 10ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 11vw, 10rem);
+  font-weight: 650;
+  letter-spacing: -0.065em;
+  line-height: 0.88;
+}
+
+.description {
+  max-width: 44ch;
+  margin: clamp(18px, 3vw, 30px) 0 0;
+  color: #504d43;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.65;
+}
+
+@media (max-width: 600px) {
+  .content {
+    width: 89%;
+  }
+
+  .masthead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .eyebrow {
+    margin-top: 68px;
+  }
+
+  .intro h1 {
+    font-size: clamp(4.4rem, 19vw, 6rem);
+  }
+}
