@@ -109,6 +109,7 @@ test("profile picture crop, private media, content validation and withdrawal", a
   await page.getByRole("radio", { name: "Public" }).check();
   await page.getByRole("button", { name: "Publish photographs" }).click();
   await expect(page.getByRole("heading", { name: caption })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Conversation" })).toBeVisible();
   await page.getByLabel("Add a comment").fill("Synthetic avatar comment");
   await page.getByRole("button", { name: "Post comment" }).click();
   const commentAvatar = page.locator("section").filter({

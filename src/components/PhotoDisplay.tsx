@@ -83,7 +83,7 @@ export function PhotoDisplay({
   return (
     <div
       className="print photo-image"
-      style={{ aspectRatio: photo.width + "/" + photo.height }}
+      style={detail ? undefined : { aspectRatio: photo.width + "/" + photo.height }}
       data-attempt={attempt}
     >
       {state === "failed" ? (

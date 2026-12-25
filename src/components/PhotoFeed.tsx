@@ -4,6 +4,7 @@ import { feed, type Query, type Post } from "@/server/photo-data";
 import { session } from "@/server/access";
 import { categories } from "@/photography";
 import { PhotoDisplay } from "./PhotoDisplay";
+import { PhotoNavigationLink } from "./PhotoNavigationLink";
 import { PhotoControls } from "./PhotoEditor";
 import { Avatar } from "./Avatar";
 import styles from "./PhotoFeed.module.css";
@@ -149,19 +150,26 @@ export function PostCard({
   if (!image) return null;
   return (
     <figure className={editorial ? `${styles.editorialCard} ${community ? styles.communityCard : ""}` : undefined}>
-      <PhotoDisplay
-        photo={image}
-        alt={post.caption}
-        eager={eager}
-        failureStyle={editorial ? "editorial" : "standard"}
-      />
+      <PhotoNavigationLink
+        href={`/photos/${post.id}` as Route}
+        photoId={post.id}
+        className={styles.photoLink ?? ""}
+      >
+        <PhotoDisplay
+          photo={image}
+          alt={post.caption}
+          eager={eager}
+          failureStyle={editorial ? "editorial" : "standard"}
+        />
+      </PhotoNavigationLink>
       <figcaption>
-        <Link
-          href={`/photos/${post.id}`}
+        <PhotoNavigationLink
+          href={`/photos/${post.id}` as Route}
+          photoId={post.id}
           className={editorial ? `${styles.editorialTitle} ${community ? styles.communityTitle : ""}` : "photo-caption"}
         >
           {post.caption}
-        </Link>
+        </PhotoNavigationLink>
         <small className={editorial ? `${styles.editorialCredit} ${community ? styles.communityCredit : ""}` : undefined}>
           {editorial ? (
             <>

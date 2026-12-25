@@ -218,6 +218,7 @@
   padding: 13px 15px;
   color: var(--paper);
   background: var(--ink);
+  pointer-events: none;
 }
 .heroCaption strong {
   font: 400 clamp(1.35rem, 2vw, 2rem)/1.1 var(--font-display);
@@ -231,6 +232,7 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
+  pointer-events: auto;
 }
 .frameNote {
   position: absolute;

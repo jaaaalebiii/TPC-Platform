@@ -7,6 +7,7 @@ import { validateSelection } from "./photo-selection";
 import type { Post } from "@/server/photo-data";
 import { photoMutation, photoUploads } from "./photo-client";
 import { sendImage } from "./send-image";
+import styles from "./PhotoEditor.module.css";
 
 const scopeText = {
   campus: "Campus only",
@@ -297,7 +298,7 @@ export function UploadPhotos({ account }: { account: string }) {
   }
 
   return (
-    <div className="identity photo-upload">
+    <div className={`identity photo-upload ${styles.workspace}`}>
       {!initialized && (
         <p role={error ? "alert" : "status"}>
           {message || "Checking for saved uploads…"}
@@ -316,8 +317,11 @@ export function UploadPhotos({ account }: { account: string }) {
         </button>
       )}
       {initialized && outstanding.length > 0 && (
-        <section aria-label="Saved uploads">
-          <h2>Saved uploads</h2>
+        <section aria-label="Saved uploads" className={styles.savedUploads}>
+          <div>
+            <span className={styles.eyebrow}>DARKROOM / IN PROGRESS</span>
+            <h2>Saved uploads</h2>
+          </div>
           <ul>
             {outstanding.map((item) => (
               <li key={item.operation}>
@@ -339,7 +343,7 @@ export function UploadPhotos({ account }: { account: string }) {
         </section>
       )}
       {initialized && active?.state === "published" && (
-        <div>
+        <div className={styles.publishedState}>
           <p role="status">This upload was already published.</p>
           <button className="cta" type="button" onClick={() => finish(active)}>
             View published post
@@ -357,28 +361,36 @@ export function UploadPhotos({ account }: { account: string }) {
       )}
       {initialized && active?.state !== "published" && (
         <form
-          className="identity"
+          className={`identity ${styles.form}`}
           ref={form}
           onSubmit={upload}
           aria-busy={busy || cancelling || checking}
         >
-          <p>
-            Choose up to five still JPEG, PNG or WebP files, each up to 20 MB.
-            GPS and other identifying metadata are stripped from images.
-          </p>
+          <div className={styles.workspaceGrid}>
+          <section className={styles.selectionSection} aria-labelledby="selection-title">
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.eyebrow}>01 / CONTACT SHEET</span>
+                <h2 id="selection-title">Prepare your frames</h2>
+              </div>
+              {!!selection.length && <span className={styles.frameCount}>{String(selection.length).padStart(2, "0")} / 05</span>}
+            </div>
+            <p className={styles.guidance}>
+              Up to five still JPEG, PNG or WebP photographs, each up to 20 MB. Files are checked before preview. GPS and other identifying metadata are stripped during processing.
+            </p>
           {legacy && (
-            <p>Discard this older draft to upload the photographs again.</p>
+            <p className={styles.draftNotice}>Discard this older draft to upload the photographs again.</p>
           )}
           {draft && needsFiles && !legacy && (
-            <p>
+            <p className={styles.draftNotice}>
               Reselect the original photographs in the same order to resume.
             </p>
           )}
           {draft && !needsFiles && (
-            <p>All photographs are ready. Continue to publish the post.</p>
+            <p className={styles.draftNotice}>All photographs are ready. Continue to publish the post.</p>
           )}
           {needsFiles && !legacy && (
-            <div className="drop-zone" data-dragging={dragging}
+            <div className={styles.dropZone} data-testid="photo-drop-zone" data-dragging={dragging}
               onDragEnter={(event) => { event.preventDefault(); setDragging(true); }}
               onDragOver={(event) => event.preventDefault()}
               onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false); }}
@@ -386,21 +398,26 @@ export function UploadPhotos({ account }: { account: string }) {
                 event.preventDefault(); setDragging(false);
                 if (!busy && !checking && !cancelling) void choose(Array.from(event.dataTransfer.files));
               }}>
-              <p>Drag photographs here or choose files</p>
-              <label>Photographs
-              <input ref={fileInput}
+              <span className={styles.dropMark} aria-hidden="true">＋</span>
+              <p className={styles.dropTitle}>Add photographs to your contact sheet</p>
+              <p className={styles.dropHint}>Drop files here, or browse your device</p>
+              <label className={styles.browseButton}>
+              Browse files
+              <input className={styles.fileInput} ref={fileInput}
                 type="file"
                 multiple
                 accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp"
                 required={!selection.length}
                 disabled={busy || cancelling || checking}
+                aria-label="Photographs"
                 onChange={(event) => void choose(Array.from(event.currentTarget.files ?? []))}
               />
-              </label><small>File picker remains available for keyboard and touch.</small>
+              </label>
+              <small>Still images · maximum 5 files · 20 MB each</small>
             </div>
           )}
           {!!selection.length && (
-            <div className="photo-previews">
+            <div className={`photo-previews ${styles.contactSheet}`} aria-label={`${selection.length} selected photographs`}>
               {selection.map(({ url, file }) => (
                 <PreviewItem key={url} url={url} name={file.name} onRemove={() => {
                   if (draft) {
@@ -416,6 +433,14 @@ export function UploadPhotos({ account }: { account: string }) {
               ))}
             </div>
           )}
+          </section>
+          <section className={styles.settingsSection} aria-labelledby="details-title">
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.eyebrow}>02 / PRINT NOTES</span>
+                <h2 id="details-title">Details & audience</h2>
+              </div>
+            </div>
           <PhotoFields
             key={draft?.operation ?? "new"}
             post={
@@ -430,12 +455,18 @@ export function UploadPhotos({ account }: { account: string }) {
             disabled={!!draft || busy || checking || cancelling}
             prominent
           />
+          </section>
+          <section className={styles.publishSection} aria-label="Upload status and actions">
+            <span className={styles.eyebrow}>03 / DEVELOP & SHARE</span>
           {(busy || progress > 0) && (
-            <progress aria-label="Upload progress" value={progress} max={100} />
+            <div className={styles.progressBlock}>
+              <div className={styles.progressLabel}><span>{message || "Preparing upload"}</span><span>{progress}%</span></div>
+              <progress aria-label="Upload progress" value={progress} max={100} />
+            </div>
           )}
-          <div className="flex flex-wrap gap-4">
+          <div className={styles.actions}>
             <button
-              className="cta"
+              className={`cta ${styles.publishButton}`}
               disabled={busy || cancelling || checking || !!legacy}
             >
               {busy
@@ -454,9 +485,11 @@ export function UploadPhotos({ account }: { account: string }) {
               </button>
             )}
           </div>
-          <p role={error ? "alert" : "status"}>
+          <p className={styles.feedback} role={error ? "alert" : "status"}>
             {checking ? "Checking photographs…" : message}
           </p>
+          </section>
+          </div>
         </form>
       )}
     </div>
@@ -466,7 +499,7 @@ export function UploadPhotos({ account }: { account: string }) {
 function PreviewItem({ url, name, onRemove }: { url: string; name: string; onRemove: () => void }) {
   // The browser owns this temporary blob URL. The upload sends the original file.
   return (
-    <figure>
+    <figure className={styles.previewItem}>
       <Image
         src={url}
         width={240}
@@ -474,17 +507,21 @@ function PreviewItem({ url, name, onRemove }: { url: string; name: string; onRem
         unoptimized
         alt={`Preview of ${name}`}
       />
-      <figcaption>{name}</figcaption>
-      <button type="button" onClick={onRemove} aria-label={`Remove ${name}`}>Remove</button>
+      <figcaption><span className={styles.previewIndex}>FRAME</span><span title={name}>{name}</span></figcaption>
+      <button className={styles.removeButton} type="button" onClick={onRemove} aria-label={`Remove frame: ${name}`}>Remove frame</button>
     </figure>
   );
 }
 export function PhotoControls({
   post,
   detail = false,
+  discussionOnly = false,
+  ownerOnly = false,
 }: {
   post: Post;
   detail?: boolean;
+  discussionOnly?: boolean;
+  ownerOnly?: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -506,7 +543,7 @@ export function PhotoControls({
   }
   return (
     <>
-      <div className="photo-controls">
+      {!discussionOnly && !ownerOnly && <div className="photo-controls">
         <button
           type="button"
           disabled={pending}
@@ -523,8 +560,8 @@ export function PhotoControls({
         >
           {post.saved ? "Remove bookmark" : "Bookmark"}
         </button>
-      </div>
-      {detail && (
+      </div>}
+      {detail && !ownerOnly && (
         <form
           className="identity"
           onSubmit={async (event) => {
@@ -547,7 +584,7 @@ export function PhotoControls({
           </button>
         </form>
       )}
-      {detail && post.owner && (
+      {detail && post.owner && !discussionOnly && (
         <details>
           <summary>Edit or delete post</summary>
           <form

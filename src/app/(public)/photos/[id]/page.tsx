@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { feed, thread } from "@/server/photo-data";
 import { session } from "@/server/access";
 import { isUuid } from "@/photography";
@@ -9,7 +10,9 @@ import { Avatar } from "@/components/Avatar";
 import { formatIST } from "@/time";
 import { PhotoViewer } from "./PhotoViewer";
 import styles from "./photo-viewer.module.css";
+
 export const metadata = { title: "Photograph" };
+
 export default async function PhotoPage({
   params,
 }: {
@@ -25,9 +28,10 @@ export default async function PhotoPage({
   ] = await Promise.all([feed({}, { post: id }), session()]);
   if (!post) notFound();
   const comments = await thread(id);
+
   return (
     <article className={styles.page}>
-      <PhotoViewer photos={post.images} caption={post.caption} />
+      <PhotoViewer photos={post.images} caption={post.caption} postId={id} />
       <section className={styles.story} aria-labelledby="photo-title">
         <div className={styles.captionBlock}>
           <p className={styles.category}>{post.category}</p>
@@ -41,47 +45,73 @@ export default async function PhotoPage({
             <span>{post.likes} likes</span>
           </p>
         </div>
-        <div className={styles.actions}>
-          {viewer && <PhotoControls post={post} detail />}
-          {post.owner && (
-            <div>
-              <EditorialForm
-                action="feature_consent"
-                label="Allow editorial features"
-              >
-                <input type="hidden" name="id" value={id} />
-                <input type="hidden" name="enabled" value="true" />
-              </EditorialForm>
-              <EditorialForm
-                action="feature_consent"
-                label="Withdraw feature consent"
-              >
-                <input type="hidden" name="id" value={id} />
-                <input type="hidden" name="enabled" value="false" />
-              </EditorialForm>
-            </div>
-          )}
-          {viewer && <ReportContent post={id} />}
-        </div>
-      </section>
 
-      <section className={styles.comments} aria-labelledby="comments-title">
-        <h2 id="comments-title">Conversation</h2>
-        {comments.length ? (
-          comments.map((comment) => (
-            <article key={comment.id} className={styles.comment}>
-              <div className={styles.commentHead}>
-                <Avatar username={comment.username} name={comment.author} />
-                <strong>{comment.author ?? "TPC member"}</strong>
-                <time dateTime={comment.created}>{formatIST(comment.created)}</time>
-              </div>
-              <p>{comment.body}</p>
-              {viewer && <ReportContent post={id} comment={comment.id} />}
-            </article>
-          ))
-        ) : (
-          <p>No comments yet.</p>
+        {viewer && (
+          <div className={styles.actions}>
+            <PhotoControls post={post} />
+          </div>
         )}
+
+        <section className={styles.comments} aria-labelledby="comments-title">
+          <div className={styles.conversationHeading}>
+            <h2 id="comments-title">Conversation</h2>
+            <span>{comments.length}</span>
+          </div>
+          {comments.length ? (
+            <div className={styles.commentList}>
+              {comments.map((comment) => (
+                <article key={comment.id} className={styles.comment}>
+                  <div className={styles.commentHead}>
+                    <Avatar username={comment.username} name={comment.author} />
+                    <strong>{comment.author ?? "TPC member"}</strong>
+                    <time dateTime={comment.created}>{formatIST(comment.created)}</time>
+                  </div>
+                  <p>{comment.body}</p>
+                  {viewer && <ReportContent post={id} comment={comment.id} />}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.emptyComments}>No comments yet.</p>
+          )}
+          {viewer ? (
+            <PhotoControls post={post} detail discussionOnly />
+          ) : (
+            <p className={styles.signInPrompt}>
+              <Link href="/sign-in">Sign in</Link> to join the conversation.
+            </p>
+          )}
+        </section>
+
+        {post.owner && (
+          <details className={styles.ownerSettings} data-testid="photo-settings">
+            <summary>Photo settings</summary>
+            <p>
+              This photo detail does not include the saved editorial-feature
+              consent value. Each action below explicitly allows or withdraws
+              editorial features.
+            </p>
+            <EditorialForm
+              action="feature_consent"
+              label="Allow editorial features"
+            >
+              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="enabled" value="true" />
+            </EditorialForm>
+            <EditorialForm
+              action="feature_consent"
+              label="Withdraw feature consent"
+            >
+              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="enabled" value="false" />
+            </EditorialForm>
+            <PhotoControls post={post} detail ownerOnly />
+          </details>
+        )}
+
+        <section className={styles.reporting} aria-label="Report photograph">
+          <ReportContent post={id} />
+        </section>
       </section>
     </article>
   );
