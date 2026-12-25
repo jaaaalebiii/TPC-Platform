@@ -3,11 +3,13 @@ import { feed, thread } from "@/server/photo-data";
 import { session } from "@/server/access";
 import { isUuid } from "@/photography";
 import { PhotoCredit } from "@/components/PhotoFeed";
-import { PhotoDisplay } from "@/components/PhotoDisplay";
 import { PhotoControls } from "@/components/PhotoEditor";
 import { EditorialForm, ReportContent } from "@/components/EditorialForm";
 import { Avatar } from "@/components/Avatar";
 import { formatIST } from "@/time";
+import Link from "next/link";
+import { PhotoViewer } from "./PhotoViewer";
+import styles from "./photo-viewer.module.css";
 export const metadata = { title: "Photograph" };
 export default async function PhotoPage({
   params,
@@ -25,72 +27,66 @@ export default async function PhotoPage({
   if (!post) notFound();
   const comments = await thread(id);
   return (
-    <div className="wrap space photo-detail">
-      <p className="tag">{post.category}</p>
-      <h1>{post.caption}</h1>
-      <p>
-        <Avatar username={post.username} name={post.author} /> <PhotoCredit post={post} /> · {formatIST(post.published)} · {post.likes} likes
-      </p>
-      {post.images.map((image, i) => (
-        <figure key={image.id}>
-          <PhotoDisplay
-            photo={image}
-            alt={
-              post.caption + (post.images.length > 1 ? ` (photo ${i + 1})` : "")
-            }
-            detail
-          />
-          {Object.keys(image.metadata).length > 0 && (
-            <figcaption>
-              <small>
-                {Object.entries(image.metadata)
-                  .map(([tag, value]) =>
-                    tag === "FNumber"
-                      ? `ƒ/${value}`
-                      : tag === "ExposureTime"
-                        ? `${Number(value.toPrecision(3))} s`
-                        : tag === "FocalLength"
-                          ? `${value} mm`
-                          : `ISO ${value}`,
-                  )
-                  .join(" · ")}
-              </small>
-            </figcaption>
-          )}
-        </figure>
-      ))}
-      {viewer && <PhotoControls post={post} detail />}
-      {post.owner && (
-        <div>
-          <EditorialForm
-            action="feature_consent"
-            label="Allow editorial features"
-          >
-            <input type="hidden" name="id" value={id} />
-            <input type="hidden" name="enabled" value="true" />
-          </EditorialForm>
-          <EditorialForm
-            action="feature_consent"
-            label="Withdraw feature consent"
-          >
-            <input type="hidden" name="id" value={id} />
-            <input type="hidden" name="enabled" value="false" />
-          </EditorialForm>
+    <article className={styles.page}>
+      <PhotoViewer photos={post.images} caption={post.caption} />
+      <section className={styles.story} aria-labelledby="photo-title">
+        <div className={styles.captionBlock}>
+          <p className={styles.category}>{post.category}</p>
+          <h1 id="photo-title">{post.caption}</h1>
+          <p className={styles.creditLine}>
+            <Avatar username={post.username} name={post.author} />
+            <PhotoCredit post={post} />
+            <span aria-hidden="true">·</span>
+            <time dateTime={post.published}>{formatIST(post.published)}</time>
+            <span aria-hidden="true">·</span>
+            <span>{post.likes} likes</span>
+          </p>
         </div>
-      )}
-      {viewer && <ReportContent post={id} />}
-      <h2>Recent comments</h2>
-      {comments.length ? (
-        comments.map((comment) => (
-          <article key={comment.id} className="photo-comment">
-            <Avatar username={comment.username} name={comment.author} /> <strong>{comment.author ?? "TPC member"}</strong> <small>{formatIST(comment.created)}</small>
-            <p>{comment.body}</p>
-            {viewer && <ReportContent post={id} comment={comment.id} />}
-          </article>
-        ))
-      ) : (
-        <p>No comments yet.</p>
-      )}
-    </div>
+        <div className={styles.actions}>
+          {viewer && <PhotoControls post={post} detail />}
+          {post.owner && (
+            <div>
+              <EditorialForm
+                action="feature_consent"
+                label="Allow editorial features"
+              >
+                <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="enabled" value="true" />
+              </EditorialForm>
+              <EditorialForm
+                action="feature_consent"
+                label="Withdraw feature consent"
+              >
+                <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="enabled" value="false" />
+              </EditorialForm>
+            </div>
+          )}
+          {viewer && <ReportContent post={id} />}
+        </div>
+      </section>
+
+      <section className={styles.comments} aria-labelledby="comments-title">
+        <h2 id="comments-title">Conversation</h2>
+        {comments.length ? (
+          comments.map((comment) => (
+            <article key={comment.id} className={styles.comment}>
+              <div className={styles.commentHead}>
+                <Avatar username={comment.username} name={comment.author} />
+                <strong>{comment.author ?? "TPC member"}</strong>
+                <time dateTime={comment.created}>{formatIST(comment.created)}</time>
+              </div>
+              <p>{comment.body}</p>
+              {viewer && <ReportContent post={id} comment={comment.id} />}
+            </article>
+          ))
+        ) : (
+          <p>No comments yet.</p>
+        )}
+      </section>
+      <div className={styles.returnLink}>
+        <Link href="/explore">Back to Explore</Link>
+      </div>
+    </article>
   );
 }

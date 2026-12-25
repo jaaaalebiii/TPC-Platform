@@ -8,7 +8,7 @@ import type { PublicMember } from "@/content/members";
 import { honeycombRows } from "@/content/member-layout";
 import styles from "./members.module.css";
 
-function MemberTile({ member }: { member: PublicMember }) {
+function MemberTile({ member, compact = false }: { member: PublicMember; compact?: boolean }) {
   const [flipped, setFlipped] = useState(false);
   const [portraitFailed, setPortraitFailed] = useState(false);
   const front = useRef<HTMLButtonElement>(null);
@@ -54,6 +54,10 @@ function MemberTile({ member }: { member: PublicMember }) {
                 loading="lazy"
                 onError={() => setPortraitFailed(true)}
               />
+            ) : compact ? (
+              <span className={styles.monogram} aria-hidden="true">
+                {member.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
+              </span>
             ) : (
               <span className={styles.portraitPlaceholder} aria-hidden="true">
                 <Aperture className={styles.placeholderMark} />
@@ -119,7 +123,13 @@ function MemberTile({ member }: { member: PublicMember }) {
   );
 }
 
-export function MembersHoneycomb({ members }: { members: readonly PublicMember[] }) {
+export function MembersHoneycomb({
+  members,
+  compact = false,
+}: {
+  members: readonly PublicMember[];
+  compact?: boolean;
+}) {
   const rows = honeycombRows(members);
   if (!rows.length) {
     return (
@@ -132,7 +142,11 @@ export function MembersHoneycomb({ members }: { members: readonly PublicMember[]
   }
 
   return (
-    <ul className={styles.honeycomb} aria-label="TPC members and committee" data-testid="member-grid">
+    <ul
+      className={`${styles.honeycomb} ${compact ? styles.compact : ""}`}
+      aria-label="TPC members and committee"
+      data-testid="member-grid"
+    >
       {rows.map((row, index) => (
         <li
           className={styles.row}
@@ -140,7 +154,9 @@ export function MembersHoneycomb({ members }: { members: readonly PublicMember[]
           key={`row-${index}`}
         >
           <ul className={styles.rowTiles}>
-            {row.map((member) => <MemberTile key={member.id} member={member} />)}
+            {row.map((member) => (
+              <MemberTile key={member.id} member={member} compact={compact} />
+            ))}
           </ul>
         </li>
       ))}

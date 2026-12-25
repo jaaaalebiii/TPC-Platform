@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Aperture, ArrowDown, ArrowUpRight } from "lucide-react";
 import { AboutHeroPhoto } from "./AboutHeroPhoto";
 import { PhotoDisplay } from "@/components/PhotoDisplay";
+import { approvedMember, curatedMembers } from "@/content/members";
 import type { Post } from "@/server/photo-data";
 import { editorial } from "@/server/editorial";
 import { feed } from "@/server/photo-data";
+import { MembersHoneycomb } from "../members/MembersHoneycomb";
 import styles from "./about.module.css";
 
 export const metadata = { title: "About · Public site" };
@@ -79,6 +81,7 @@ export default async function AboutPage() {
     editorial("public"),
     feed({}, { publicOnly: true }),
   ]);
+  const committeePreview = curatedMembers.map(approvedMember);
   const editorialPhotographs = gallery.posts.filter(
     (post) => post.images.length > 0 && isEditorialPhotograph(post),
   );
@@ -207,6 +210,10 @@ export default async function AboutPage() {
       <section className={styles.committee} aria-labelledby="committee-title">
         <div className={styles.committeeLabel}>
           <p className={styles.eyebrow}>The people who bring it together</p>
+          <div className={styles.committeePreview}>
+            <span className={styles.committeePreviewLabel}>Committee / current preview</span>
+            <MembersHoneycomb members={committeePreview} compact />
+          </div>
           <span aria-hidden="true">TPC / COMMUNITY</span>
         </div>
         <div className={styles.committeeContent}>

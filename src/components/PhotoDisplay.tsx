@@ -9,6 +9,7 @@ export function PhotoDisplay({
   eager = false,
   onStatusChange,
   renderFailure,
+  failureStyle = "standard",
 }: {
   photo: Photo;
   alt: string;
@@ -16,6 +17,7 @@ export function PhotoDisplay({
   eager?: boolean;
   onStatusChange?: (status: "loading" | "ready" | "failed") => void;
   renderFailure?: (retry: () => void) => ReactNode;
+  failureStyle?: "standard" | "editorial";
 }) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -23,16 +25,35 @@ export function PhotoDisplay({
     setState(next);
     onStatusChange?.(next);
   }, [onStatusChange]);
-  // A cached image or an early failure may finish before hydration attaches events.
+  // Decode observes cached completion without treating an in-flight image as failed.
   const observe = useCallback((image: HTMLImageElement | null) => {
-    if (image?.complete)
-      queueMicrotask(() => {
-        if (image.isConnected)
-          updateState(image.naturalWidth ? "ready" : "failed");
+    if (!image) return;
+    const observedAttempt = image.parentElement?.dataset.attempt;
+    void image
+      .decode()
+      .then(() => {
+        if (
+          image.isConnected &&
+          image.parentElement?.dataset.attempt === observedAttempt
+        )
+          updateState("ready");
+      })
+      .catch(() => {
+        if (
+          image.isConnected &&
+          image.complete &&
+          !image.naturalWidth &&
+          image.parentElement?.dataset.attempt === observedAttempt
+        )
+          updateState("failed");
       });
   }, [updateState]);
   const url = (variant: string) =>
     `/media/${photo.id}/${variant}` + (attempt ? `?retry=${attempt}` : "");
+  function retry() {
+    setAttempt((n) => n + 1);
+    updateState("loading");
+  }
   const sources = (
     [
       [400, "small"],
@@ -63,19 +84,28 @@ export function PhotoDisplay({
     <div
       className="print photo-image"
       style={{ aspectRatio: photo.width + "/" + photo.height }}
+      data-attempt={attempt}
     >
       {state === "failed" ? (
-        renderFailure ? renderFailure(() => {
-          setAttempt((n) => n + 1);
-          updateState("loading");
-        }) : (
-          <div role="alert">
-            Could not load this photograph.{" "}
+        renderFailure ? renderFailure(retry) : (
+          <div
+            className={
+              failureStyle === "editorial"
+                ? "photo-image-failure photo-image-failure-editorial"
+                : "photo-image-failure"
+            }
+            role="alert"
+          >
+            {failureStyle === "editorial" && <span>FRAME UNAVAILABLE</span>}
+            <p>
+              Could not load this photograph.
+            </p>
             <button
               type="button"
-              onClick={() => {
-                setAttempt((n) => n + 1);
-                updateState("loading");
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                retry();
               }}
             >
               Retry
@@ -104,8 +134,20 @@ export function PhotoDisplay({
             loading={eager ? "eager" : "lazy"}
             fetchPriority={eager ? "high" : "auto"}
             alt={alt}
-            onLoad={() => updateState("ready")}
-            onError={() => updateState("failed")}
+            onLoad={(event) => {
+              if (
+                event.currentTarget.parentElement?.dataset.attempt ===
+                String(attempt)
+              )
+                updateState("ready");
+            }}
+            onError={(event) => {
+              if (
+                event.currentTarget.parentElement?.dataset.attempt ===
+                String(attempt)
+              )
+                updateState("failed");
+            }}
           />
         </>
       )}

@@ -58,6 +58,10 @@ Unapproved reference photographs stay in an ignored local directory and are serv
 
 Use Bricolage Grotesque for display, IBM Plex Sans for body and controls, Newsreader selectively for photographic/editorial details, and IBM Plex Mono for factual publication metadata. Self-host Latin WOFF2 assets with `next/font/local`, keep copy proposals separate from applied copy, and avoid making every emphasis a terracotta italic. See [M8 typography](M8-TYPOGRAPHY.md).
 
+## 2026-12-24 - M8 Phase 4 Explore and photo viewing
+
+Keep Explore on the existing public-only feed, URL-backed filters and authorized `/media` endpoint. Add editorial composition at the presentation layer only. Keep photo detail data and permissions server-loaded; use a responsive client viewer for navigation and recovery without optimizing or caching media. See [M8 Explore](M8-EXPLORE.md).
+
 ## 2026-12-21 - Isolated Windows demonstration launcher
 
 The ZIP launcher uses the existing local services, migrations, OTP and media pipeline with a separate `demo` credential file, database instance identifier and object namespace. It refuses occupied fixed loopback ports rather than attaching to a developer stack. Synthetic identities and content are stable across launches; reset requires typed confirmation and removes only that demo namespace. See [Quickstart](../QUICKSTART.md).

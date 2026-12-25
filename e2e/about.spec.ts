@@ -30,6 +30,15 @@ test("About page keeps its editorial story, public photo boundary and responsive
     await expect(
       page.getByRole("link", { name: "Meet the collective" }),
     ).toHaveAttribute("href", "/members");
+    const committeePreview = page.getByTestId("member-grid");
+    await expect(committeePreview.getByTestId("member-tile")).toHaveCount(3);
+    await expect(committeePreview.locator("img")).toHaveCount(0);
+    const firstMember = committeePreview.getByTestId("member-front").first();
+    await firstMember.focus();
+    await page.keyboard.press("Enter");
+    await expect(firstMember).toHaveAttribute("aria-expanded", "true");
+    await committeePreview.getByRole("button", { name: /Show portrait for/ }).first().click();
+    await expect(firstMember).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByText(/Synthetic data and imagery/)).toBeVisible();
     await expect(page.getByTestId("about-hero-credit")).toBeVisible();
     await expect.poll(() => page.getByTestId("about-hero-photo").locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);

@@ -6,17 +6,20 @@ import { categories } from "@/photography";
 import { PhotoDisplay } from "./PhotoDisplay";
 import { PhotoControls } from "./PhotoEditor";
 import { Avatar } from "./Avatar";
+import styles from "./PhotoFeed.module.css";
 
 export async function PhotoFeed({
   base,
   query,
   publicOnly = false,
   username,
+  editorial = false,
 }: {
   base: Route;
   query: Query;
   publicOnly?: boolean;
   username?: string;
+  editorial?: boolean;
 }) {
   const [viewer, result] = await Promise.all([
     session(),
@@ -30,11 +33,11 @@ export async function PhotoFeed({
     return (params.size ? base + "?" + params : base) as Route;
   }
   return (
-    <>
+    <div className={editorial ? styles.editorialFeed : undefined}>
       <div
         role="group"
         aria-label="Filter photos"
-        className="filters photo-filters"
+        className={`filters photo-filters ${editorial ? styles.editorialFilters : ""}`}
       >
         {[undefined, ...categories].map((category) => (
           <Link
@@ -55,17 +58,40 @@ export async function PhotoFeed({
         )}
       </div>
       {result.posts.length ? (
-        <div className="prints">
-          {result.posts.map((post) => (
-            <PostCard key={post.id} post={post} signedIn={!!viewer} />
+        <div
+          className={`prints ${editorial ? styles.editorialPrints : ""}`}
+          data-count={editorial ? result.posts.length : undefined}
+        >
+          {result.posts.map((post, index) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              signedIn={!!viewer}
+              editorial={editorial}
+              eager={editorial && index === 0}
+            />
           ))}
         </div>
       ) : (
-        <p className="note">
-          {result.saved
-            ? "No visible bookmarked photographs."
-            : "No photographs to show."}
-        </p>
+        editorial ? (
+          <div className={styles.editorialEmpty} role="status">
+            <span>PUBLIC CONTACT SHEET / EMPTY</span>
+            <p>
+              {result.category
+                ? `No public ${result.category} photographs yet.`
+                : result.saved
+                  ? "No visible bookmarked photographs."
+                  : "No public photographs to show yet."}
+            </p>
+            <Link href={base}>See all public photographs</Link>
+          </div>
+        ) : (
+          <p className="note">
+            {result.saved
+              ? "No visible bookmarked photographs."
+              : "No photographs to show."}
+          </p>
+        )
       )}
       {result.next && (
         <Link
@@ -80,7 +106,7 @@ export async function PhotoFeed({
           Back to newest
         </Link>
       )}
-    </>
+    </div>
   );
 }
 export function PhotoCredit({ post }: { post: Post }) {
@@ -95,20 +121,32 @@ export function PhotoCredit({ post }: { post: Post }) {
 export function PostCard({
   post,
   signedIn,
+  editorial = false,
+  eager = false,
 }: {
   post: Post;
   signedIn: boolean;
+  editorial?: boolean;
+  eager?: boolean;
 }) {
   const image = post.images[0];
   if (!image) return null;
   return (
-    <figure>
-      <PhotoDisplay photo={image} alt={post.caption} />
+    <figure className={editorial ? styles.editorialCard : undefined}>
+      <PhotoDisplay
+        photo={image}
+        alt={post.caption}
+        eager={eager}
+        failureStyle={editorial ? "editorial" : "standard"}
+      />
       <figcaption>
-        <Link href={`/photos/${post.id}`} className="photo-caption">
+        <Link
+          href={`/photos/${post.id}`}
+          className={editorial ? styles.editorialTitle : "photo-caption"}
+        >
           {post.caption}
         </Link>
-        <small>
+        <small className={editorial ? styles.editorialCredit : undefined}>
           <Avatar username={post.username} name={post.author} /> <PhotoCredit post={post} /> · {post.category} · {post.images.length}{" "}
           {post.images.length === 1 ? "photo" : "photos"} · {post.likes} likes
         </small>

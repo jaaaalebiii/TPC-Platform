@@ -24,7 +24,7 @@ test("mobile-ready multiple upload, reactions, portfolio, visibility, and deleti
   page,
   browser,
   request,
-}) => {
+}, testInfo) => {
   const author = await account();
   await page
     .context()
@@ -126,7 +126,66 @@ test("mobile-ready multiple upload, reactions, portfolio, visibility, and deleti
   await page.getByRole("button", { name: "View published post" }).click();
   await expect(page).toHaveURL(/\/photos\//, { timeout: 30000 });
   await expect(page.getByRole("heading", { name: caption })).toBeVisible();
-  await expect(page.locator(".photo-image img")).toHaveCount(2);
+  await expect(
+    page.locator('section[aria-label="Photograph viewer"] .photo-image img'),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Next photograph" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Previous photograph" }),
+  ).toHaveCount(0);
+
+  const viewerImage = page.locator(
+    'section[aria-label="Photograph viewer"] .photo-image img',
+  );
+  await viewerImage.evaluate((image: HTMLImageElement) => image.decode());
+  const firstSource = await viewerImage.getAttribute("src");
+  expect(firstSource).not.toBeNull();
+  const firstPath = new URL(base + firstSource!).pathname;
+  let releaseSecond!: () => void;
+  const delayedSecond = new Promise<void>((resolve) => {
+    releaseSecond = resolve;
+  });
+  let secondStarted = false;
+  await page.route("**/media/**", async (route) => {
+    if (new URL(route.request().url()).pathname !== firstPath) {
+      secondStarted = true;
+      await delayedSecond;
+    }
+    await route.continue();
+  });
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("02 / 02")).toBeVisible();
+  await expect
+    .poll(() => secondStarted)
+    .toBe(true);
+  await expect(
+    page.locator('section[aria-label="Photograph viewer"]').getByRole("status"),
+  ).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("01 / 02")).toBeVisible();
+  await expect(viewerImage).toHaveAttribute("alt", caption + " (photo 1)");
+  releaseSecond();
+  await page.waitForLoadState("networkidle");
+  await expect(viewerImage).toHaveAttribute("alt", caption + " (photo 1)");
+
+  if (testInfo.project.use.hasTouch) {
+    const next = page.getByRole("button", { name: "Next photograph" });
+    const box = await next.boundingBox();
+    expect(box).not.toBeNull();
+    await page.touchscreen.tap(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await expect(page.getByText("02 / 02")).toBeVisible();
+    const previous = page.getByRole("button", { name: "Previous photograph" });
+    const previousBox = await previous.boundingBox();
+    expect(previousBox).not.toBeNull();
+    await page.touchscreen.tap(
+      previousBox!.x + previousBox!.width / 2,
+      previousBox!.y + previousBox!.height / 2,
+    );
+  }
+  await expect(page.getByText("01 / 02")).toBeVisible();
   const post = page.url().split("/").at(-1)!;
   const check = database(true);
   await check.connect();
