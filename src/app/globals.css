@@ -52,9 +52,9 @@ button {
 }
 header {
   position: relative;
-  z-index: 5;
   border-bottom: 1px solid var(--color-line);
 }
+.site-header { z-index: 5; }
 .bar,
 nav,
 .controls,
@@ -115,7 +115,8 @@ nav a[aria-current] {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  background: var(--color-panel);
+  z-index: 1;
+  background: #181818;
   border: 1px solid var(--color-line);
   width: 222px;
   padding: 10px;
@@ -417,7 +418,7 @@ aside [aria-current] {
     display: none;
   }
   :is(.admin, .public) .bar > .relative .pop {
-    right: -65px;
+    right: 0;
   }
   .hero .wrap {
     min-height: 530px;

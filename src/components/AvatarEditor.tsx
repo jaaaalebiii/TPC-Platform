@@ -5,6 +5,7 @@ import { avatarCrop, avatarLimit } from "@/avatar";
 import { validateSelection } from "./photo-selection";
 import { sendImage } from "./send-image";
 import { Avatar } from "./Avatar";
+import styles from "./MemberProfile.module.css";
 
 type Picked = { file: File; hash: string; url: string; width: number; height: number };
 
@@ -19,6 +20,7 @@ export function AvatarEditor({ username, name }: { username: string; name: strin
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
+  const [avatarPresent, setAvatarPresent] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -78,7 +80,9 @@ export function AvatarEditor({ username, name }: { username: string; name: strin
     setError(false); setMessage(""); setPicked(null);
     if (!file) return;
     if (file.size > avatarLimit) {
-      setError(true); setMessage("Choose a JPEG, PNG or WebP up to 5 MB."); return;
+      setError(true); setMessage("Choose a JPEG, PNG or WebP up to 5 MB.");
+      if (input.current) input.current.value = "";
+      return;
     }
     setBusy(true);
     try {
@@ -110,6 +114,7 @@ export function AvatarEditor({ username, name }: { username: string; name: strin
         "X-Crop-X": String(x), "X-Crop-Y": String(y), "X-Crop-Zoom": String(zoom),
       });
       setMessage("Profile picture saved.");
+      setAvatarPresent(true);
       setPicked(null); if (input.current) input.current.value = "";
       dialog.current?.close();
       window.dispatchEvent(new Event("tpc:avatar-updated"));
@@ -130,6 +135,7 @@ export function AvatarEditor({ username, name }: { username: string; name: strin
       const result = await response.json();
       if (!response.ok) throw Error(result.message ?? "Could not remove picture.");
       setMessage("Profile picture removed.");
+      setAvatarPresent(false);
       setPicked(null); window.dispatchEvent(new Event("tpc:avatar-updated")); router.refresh();
     } catch (cause) {
       setError(true);
@@ -137,22 +143,32 @@ export function AvatarEditor({ username, name }: { username: string; name: strin
     } finally { setBusy(false); }
   }
   return (
-    <section className="avatar-editor" aria-label="Profile picture">
-      <h2>Profile picture</h2>
-      <div className="avatar-edit-layout">
-        <Avatar username={username} name={name} size="medium" />
-        <div className="identity">
-          <label>Choose a profile picture
+    <section className={`avatar-editor ${styles.avatarEditor}`} aria-label="Profile picture">
+      <div className={styles.avatarEditorHeading}>
+        <h2>Profile photograph</h2>
+        <p>JPEG, PNG or WebP · Up to 5 MB. Location and other metadata are removed.</p>
+      </div>
+      <div className={`avatar-edit-layout ${styles.avatarEditLayout}`}>
+        <div className={styles.avatarPreviewFrame}>
+          <Avatar username={username} name={name} size="medium" onPresenceChange={setAvatarPresent} />
+        </div>
+        <div className={styles.avatarActions}>
+          <label className={styles.filePicker}>
+            <span>{busy ? "Preparing photo…" : avatarPresent ? "Change photo" : "Upload photo"}</span>
             <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
               disabled={busy} onChange={(event) => void select(event.currentTarget.files?.[0])} />
           </label>
-          <small>JPEG, PNG or WebP · Up to 5 MB. Location and other metadata are removed.</small>
+          {avatarPresent && <button type="button" disabled={busy} onClick={() => void remove()}>Remove photo</button>}
+          <p className={styles.avatarSelection} aria-live="polite">
+            {picked ? `Selected: ${picked.file.name}` : "Choose a photograph to preview and crop before saving."}
+          </p>
         </div>
       </div>
       <dialog ref={dialog} className="avatar-dialog" aria-label="Crop profile picture"
         onCancel={(event) => { event.preventDefault(); close(); }}>
         {picked && <div className="avatar-crop">
           <h3>Crop profile picture</h3>
+          <p className={styles.cropFilename}>Previewing {picked.file.name}</p>
           <p>Drag to reposition. Pinch or scroll to zoom. Arrow keys move the photograph; plus and minus change zoom.</p>
           <canvas ref={canvas} width={256} height={256} aria-label="Circular crop preview" role="img" tabIndex={0}
             onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY }); }}
@@ -174,9 +190,6 @@ export function AvatarEditor({ username, name }: { username: string; name: strin
           </div>
         </div>}
       </dialog>
-      <div className="button-row">
-        <button type="button" disabled={busy} onClick={() => void remove()}>Remove current picture</button>
-      </div>
       <p role={error ? "alert" : "status"}>{message}</p>
     </section>
   );

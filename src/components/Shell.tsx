@@ -22,7 +22,7 @@ export async function Shell({
   const profile = account ? await ownProfile() : null;
   return (
     <div className={area}>
-      <header>
+      <header className="site-header">
         <div className="wrap bar">
           <Link className="brand" href="/" aria-label="TPC home">
             <Image src={logo} alt="" width={52} height={52} unoptimized />

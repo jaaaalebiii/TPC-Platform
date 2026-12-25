@@ -78,12 +78,16 @@ export async function PhotoFeed({
             <span>PUBLIC CONTACT SHEET / EMPTY</span>
             <p>
               {result.category
-                ? `No public ${result.category} photographs yet.`
+                ? username
+                  ? `No ${result.category} photographs in this portfolio yet.`
+                  : `No public ${result.category} photographs yet.`
                 : result.saved
                   ? "No visible bookmarked photographs."
-                  : "No public photographs to show yet."}
+                  : username
+                    ? "No photographs in this portfolio yet."
+                    : "No public photographs to show yet."}
             </p>
-            <Link href={base}>See all public photographs</Link>
+            <Link href={base}>{username ? "Return to portfolio" : "See all public photographs"}</Link>
           </div>
         ) : (
           <p className="note">

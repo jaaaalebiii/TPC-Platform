@@ -83,7 +83,15 @@ function LoginForm({ reset }: { reset: () => void }) {
   );
 }
 
-export function ProfileForm({ profile }: { profile: Profile | null }) {
+export function ProfileForm({
+  profile,
+  showHeading = true,
+  className,
+}: {
+  profile: Profile | null;
+  showHeading?: boolean;
+  className?: string | undefined;
+}) {
   const [message, save, pending] = useActionState(saveProfile, "");
   const [fields, setFields] = useState(
     profile ?? {
@@ -108,8 +116,10 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
     };
   }
   return (
-    <form className="identity" action={save} aria-busy={pending}>
-      {profile ? <h2>Edit profile</h2> : <h1>Create your profile</h1>}
+    <form className={`identity ${className ?? ""}`} action={save} aria-busy={pending}>
+      {showHeading && (profile ? <h2>Edit profile</h2> : <h1>Create your profile</h1>)}
+      <fieldset>
+        <legend>Personal details</legend>
       <label>
         Username
         <input
@@ -139,6 +149,9 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           {...bind("interests")}
         />
       </label>
+      </fieldset>
+      <fieldset>
+        <legend>Links</legend>
       <label>
         Instagram handle
         <input maxLength={31} {...bind("instagram")} />
@@ -152,6 +165,9 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           {...bind("website")}
         />
       </label>
+      </fieldset>
+      <fieldset>
+        <legend>Privacy</legend>
       <label>
         Who can see your profile?
         <select {...bind("visibility")}>
@@ -164,6 +180,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           stays out of your profile.
         </small>
       </label>
+      </fieldset>
       <button disabled={pending} className="cta">
         {pending ? "Saving…" : profile ? "Save profile" : "Create profile"}
       </button>
