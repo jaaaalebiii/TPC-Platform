@@ -1,0 +1,135 @@
+.discover {
+  --discover-canvas: #f3ede2;
+  --discover-paper: #fffcf6;
+  --discover-ink: #25241f;
+  --discover-terracotta: #804633;
+  --discover-olive: #596144;
+  width: 100%;
+  max-width: none;
+  min-height: 70vh;
+  margin: 0;
+  padding: clamp(2.2rem, 5vw, 4.4rem) max(4%, calc((100% - 82rem) / 2)) clamp(4rem, 8vw, 7rem);
+  background: var(--discover-canvas);
+  color: var(--discover-ink);
+  font-family: var(--font-body);
+}
+
+.discover > :global(.tag) {
+  margin: 0 0 0.9rem;
+  color: var(--discover-olive);
+  font: 400 0.69rem/1.5 var(--font-meta);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.discover > h1 {
+  max-width: 18ch;
+  margin: 0;
+  font: 620 clamp(2.7rem, 5.4vw, 4.8rem)/1 var(--font-display);
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.communityIntro {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem 1.3rem;
+  margin-top: 0.75rem;
+}
+
+.communityIntro > span,
+.collectionHeading > span {
+  flex: 0 0 auto;
+  color: var(--discover-olive);
+  font: 400 0.68rem/1.5 var(--font-meta);
+  letter-spacing: 0.06em;
+}
+
+.communityIntro p {
+  max-width: 48ch;
+  margin: 0;
+  color: #454239;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.55;
+}
+
+.communityCollection {
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+}
+
+.collectionHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid #c8b99f;
+}
+
+.collectionHeading p {
+  margin: 0;
+  color: #514e45;
+  font: 450 1.08rem/1.35 var(--font-editorial);
+}
+
+.announcements {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-block: 1.1rem;
+  border-block: 1px solid #c8b99f;
+}
+
+.announcements > h2 {
+  margin: 0 0 0.8rem;
+  color: var(--discover-ink);
+  font: 560 1.55rem/1.15 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.announcements article {
+  display: grid;
+  grid-template-columns: minmax(11rem, 0.7fr) minmax(0, 1.3fr);
+  gap: 0.5rem 1.5rem;
+  padding-block: 0.8rem;
+  border-top: 1px solid #d7c7ad;
+}
+
+.announcements h3 {
+  margin: 0;
+  font: 520 1.1rem/1.35 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.announcements article p {
+  max-width: 72ch;
+  margin: 0;
+  color: #454239;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.discover :global(a:focus-visible),
+.discover :global(button:focus-visible) {
+  outline: 3px solid var(--discover-terracotta);
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  .discover {
+    padding-inline: 4%;
+  }
+
+  .communityIntro,
+  .collectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .collectionHeading p {
+    font-size: 1rem;
+  }
+
+  .announcements article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+}

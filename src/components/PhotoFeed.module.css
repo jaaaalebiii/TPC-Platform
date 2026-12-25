@@ -213,6 +213,84 @@
   text-underline-offset: 5px;
 }
 
+/* Student Discover is a campus contact sheet, not the public exhibition stagger. */
+.communityFeed {
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid #c8b99f;
+}
+
+.communityFilters {
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+.communityFilters a[aria-current="true"] {
+  border-color: #596144;
+  background: #596144;
+  color: #fffcf6;
+}
+
+.communityPrints {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 2.8vw, 40px) clamp(15px, 2vw, 28px);
+}
+
+.communityCard :global(.photo-image) {
+  background: #e8dece;
+}
+
+.communityTitle {
+  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+}
+
+.communityCredit {
+  font-size: 0.8rem;
+}
+
+.communityFeed :global(.photo-controls) {
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.communityFeed :global(.photo-controls button) {
+  min-height: 40px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #a99b83;
+  border-radius: 0;
+  background: #fffcf6;
+  color: #25241f;
+  font: 500 0.79rem/1.2 var(--font-body);
+}
+
+.communityFeed :global(.photo-controls button[aria-pressed="true"]) {
+  border-color: #596144;
+  background: #596144;
+  color: #fffcf6;
+}
+
+.communityFeed .editorialEmpty {
+  padding-block: clamp(32px, 5vw, 58px);
+}
+
+@media (max-width: 900px) {
+  .communityPrints {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .communityPrints {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  .communityCard:nth-child(n) {
+    width: 100%;
+    margin: 0;
+  }
+}
+
 @media (max-width: 900px) {
   .editorialPrints {
     grid-template-columns: repeat(2, minmax(0, 1fr));

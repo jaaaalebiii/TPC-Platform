@@ -109,7 +109,7 @@ export function PhotoViewer({
         </p>
       )}
       {Object.keys(current.metadata).length > 0 && (
-        <div className={styles.metadata} aria-label="Photograph metadata">
+        <div className={styles.cameraMetadata} aria-label="Photograph metadata">
           {Object.entries(current.metadata).map(([tag, value]) => (
             <span key={tag}>
               {tag === "FNumber"

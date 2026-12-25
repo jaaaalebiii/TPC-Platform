@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { identity, rest } from "../scripts/synthetic.mjs";
 import { database } from "../scripts/db.mjs";
@@ -69,7 +69,42 @@ test("private submission recovery, independent judging and consent-controlled re
     ).toBeVisible();
   }
   await page.getByRole("button", { name: "Schedule competition" }).click();
-  await expect(page.getByText(/^Status scheduled/)).toBeVisible();
+  await expect(page.locator('[data-stage="scheduled"]')).toBeVisible();
+  const discoveryContext = await browser.newContext();
+  const discoveryPage = await discoveryContext.newPage();
+  try {
+    await mkdir("test-results/m8-phase6-after", { recursive: true });
+    for (const viewport of [
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 },
+    ]) {
+      await discoveryPage.setViewportSize(viewport);
+      await discoveryPage.goto("/contests");
+      await expect(discoveryPage.getByRole("heading", { level: 1, name: "Contests" })).toBeVisible();
+      await expect(discoveryPage.getByRole("link", { name, exact: true })).toBeVisible();
+      await expect(discoveryPage.locator('[data-contest-layout="exhibition"]')).toBeVisible();
+      await expect(discoveryPage.locator('[data-contest-layout="catalogue"]')).toBeVisible();
+      expect(await discoveryPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await discoveryPage.screenshot({ path: `test-results/m8-phase6-after/contest-discovery-${viewport.width}.png`, fullPage: true });
+    }
+    expect((await new AxeBuilder({ page: discoveryPage }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+    for (const viewport of [
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 },
+    ]) {
+      await discoveryPage.setViewportSize(viewport);
+      await discoveryPage.goto(`/contests/${contest}`);
+      await expect(discoveryPage.getByRole("heading", { level: 1, name })).toBeVisible();
+      await expect(discoveryPage.locator('[data-stage="scheduled"]')).toBeVisible();
+      expect(await discoveryPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await discoveryPage.screenshot({ path: `test-results/m8-phase6-after/contest-detail-${viewport.width}.png`, fullPage: true });
+    }
+    expect((await new AxeBuilder({ page: discoveryPage }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+  } finally {
+    await discoveryContext.close();
+  }
 
   const db = database(true);
   await db.connect();
@@ -171,7 +206,7 @@ test("private submission recovery, independent judging and consent-controlled re
     );
     await page.reload();
     await page.getByRole("button", { name: "Start judging" }).click();
-    await expect(page.getByText(/^Status judging/)).toBeVisible();
+    await expect(page.locator('[data-stage="judging"]')).toBeVisible();
     await page.getByRole("button", { name: "Approve result snapshot" }).click();
     await expect(
       page
@@ -259,7 +294,7 @@ test("private submission recovery, independent judging and consent-controlled re
     await judgeBoth(secondPage, 7);
     await page.reload();
     await page.getByRole("button", { name: "Approve result snapshot" }).click();
-    await expect(page.getByText(/^Status approved/)).toBeVisible();
+    await expect(page.locator('[data-stage="approved"]')).toBeVisible();
     const publicPage = await browser.newPage();
     try {
       await publicPage.goto(base + "/contests/" + contest);
@@ -268,11 +303,41 @@ test("private submission recovery, independent judging and consent-controlled re
       ).toHaveCount(0);
       page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Publish results" }).click();
-      await expect(page.getByText(/^Status published/)).toBeVisible();
+      await expect(page.locator('[data-stage="published"]')).toBeVisible();
       await publicPage.reload();
       await expect(
         publicPage.getByRole("heading", { name: "Winner", exact: true }),
       ).toBeVisible();
+      const galleryImage = publicPage.locator('[data-image-state]').first();
+      await galleryImage.scrollIntoViewIfNeeded();
+      await expect(galleryImage).toHaveAttribute("data-image-state", "ready");
+      const failureContext = await browser.newContext();
+      const failurePage = await failureContext.newPage();
+      try {
+        let interceptedUnavailableImage = false;
+        let allowRetry = false;
+        await failurePage.route("**/contest-media/gallery/*", async (route) => {
+          if (!interceptedUnavailableImage) {
+            interceptedUnavailableImage = true;
+            await route.abort("failed");
+            return;
+          }
+          allowRetry = true;
+          await route.continue();
+        });
+        await failurePage.goto(base + "/contests/" + contest);
+        const galleryImages = failurePage.locator('[data-image-state]');
+        await galleryImages.first().scrollIntoViewIfNeeded();
+        const failedImage = galleryImages.filter({ has: failurePage.getByText("PHOTOGRAPH UNAVAILABLE") }).first();
+        await expect(interceptedUnavailableImage).toBe(true);
+        await expect(failedImage).toHaveAttribute("data-image-state", "failed");
+        await expect(failedImage.getByText("PHOTOGRAPH UNAVAILABLE")).toBeVisible();
+        await failedImage.getByRole("button", { name: "Retry photograph" }).click();
+        await expect(allowRetry).toBe(true);
+        await expect(failurePage.locator('[data-image-state="ready"]').first()).toBeVisible();
+      } finally {
+        await failureContext.close();
+      }
       expect(
         (await firstJudge.request.get(base + protectedPath)).status(),
       ).toBe(404);

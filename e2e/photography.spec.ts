@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { identity, rest } from "../scripts/synthetic.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { database } from "../scripts/db.mjs";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
 import exifr from "exifr";
 
@@ -213,6 +214,41 @@ test("mobile-ready multiple upload, reactions, portfolio, visibility, and deleti
   const images = await page
     .locator(".photo-image img")
     .evaluateAll((items) => items.map((el) => el.getAttribute("src")!));
+  await mkdir("test-results/m8-phase6c", { recursive: true });
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/student");
+    await expect(page.getByRole("heading", { level: 1, name: "Discover" })).toBeVisible();
+    await expect(page.locator('[data-feed-kind="campus-community"]')).toBeVisible();
+    await expect(page.getByRole("group", { name: "Filter photos" })).toBeVisible();
+    const campusCard = page.locator('[data-feed-kind="campus-community"] figure').filter({ has: page.getByRole("link", { name: caption, exact: true }) });
+    await expect(campusCard).toBeVisible();
+    const campusImage = campusCard.locator(".photo-image img");
+    await campusImage.evaluate((image: HTMLImageElement) => image.decode());
+    expect(await campusImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    expect(await campusImage.getAttribute("src")).toMatch(/^\/media\//);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `test-results/m8-phase6c/student-discover-${viewport.width}.png`, fullPage: true });
+  }
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+  await page.goto("/student?category=wildlife");
+  await expect(page.getByRole("status")).toContainText("No wildlife photographs visible to your account yet.");
+  await page.screenshot({ path: "test-results/m8-phase6c/student-discover-empty-1440.png", fullPage: true });
+  const anonymous = await browser.newContext();
+  try {
+    const anonymousPage = await anonymous.newPage();
+    await anonymousPage.goto("/explore");
+    await expect(anonymousPage.getByRole("link", { name: caption, exact: true })).toHaveCount(0);
+    expect((await anonymous.request.get(base + "/photos/" + post)).status()).toBe(404);
+    expect((await anonymous.request.get(base + images[0])).status()).toBe(404);
+  } finally {
+    await anonymous.close();
+  }
+  await page.goto(base + "/photos/" + post);
   const viewer = await browser.newContext();
   try {
     expect((await viewer.request.get(base + images[0])).status()).toBe(404);

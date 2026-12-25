@@ -7,7 +7,6 @@ import { PhotoControls } from "@/components/PhotoEditor";
 import { EditorialForm, ReportContent } from "@/components/EditorialForm";
 import { Avatar } from "@/components/Avatar";
 import { formatIST } from "@/time";
-import Link from "next/link";
 import { PhotoViewer } from "./PhotoViewer";
 import styles from "./photo-viewer.module.css";
 export const metadata = { title: "Photograph" };
@@ -84,9 +83,6 @@ export default async function PhotoPage({
           <p>No comments yet.</p>
         )}
       </section>
-      <div className={styles.returnLink}>
-        <Link href="/explore">Back to Explore</Link>
-      </div>
     </article>
   );
 }

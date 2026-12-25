@@ -1,5 +1,7 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
 import { identity, rest } from "../scripts/synthetic.mjs";
 import { database } from "../scripts/db.mjs";
 import { asAdmin } from "./session";
@@ -58,9 +60,44 @@ test("event registration, waitlist promotion, attendance and private CSV", async
   await expect(page.getByLabel("Event starts (IST)")).toHaveValue(ist(now + 7200000));
   expect((await request.get(base + "/events/" + id)).status()).toBe(404);
   await page.getByRole("button", { name: "Schedule event" }).click();
-  await expect(page.getByText(/^Status scheduled/)).toBeVisible();
+  await expect(page.locator('[data-stage="scheduled"]')).toBeVisible();
   expect((await request.get(base + "/events/" + id)).status()).toBe(200);
   expect(await (await request.get(base + "/")).text()).toContain(title);
+  const discoveryContext = await browser.newContext();
+  const discoveryPage = await discoveryContext.newPage();
+  try {
+    await mkdir("test-results/m8-phase6-after", { recursive: true });
+    for (const viewport of [
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 },
+    ]) {
+      await discoveryPage.setViewportSize(viewport);
+      await discoveryPage.goto("/events");
+      await expect(discoveryPage.getByRole("heading", { level: 1, name: "Events" })).toBeVisible();
+      await expect(discoveryPage.getByRole("link", { name: title, exact: true })).toBeVisible();
+      await expect(discoveryPage.locator('[data-event-layout="calendar"]')).toBeVisible();
+      await expect(discoveryPage.locator('[data-event-layout="calendar"] time[datetime]').first()).toBeVisible();
+      expect(await discoveryPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await discoveryPage.screenshot({ path: `test-results/m8-phase6-after/event-discovery-${viewport.width}.png`, fullPage: true });
+    }
+    expect((await new AxeBuilder({ page: discoveryPage }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+    for (const viewport of [
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 },
+    ]) {
+      await discoveryPage.setViewportSize(viewport);
+      await discoveryPage.goto(`/events/${id}`);
+      await expect(discoveryPage.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(discoveryPage.getByRole("link", { name: "Student registration" })).toBeVisible();
+      expect(await discoveryPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await discoveryPage.screenshot({ path: `test-results/m8-phase6-after/event-detail-${viewport.width}.png`, fullPage: true });
+    }
+    expect((await new AxeBuilder({ page: discoveryPage }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+  } finally {
+    await discoveryContext.close();
+  }
   const one = await browser.newContext();
   const two = await browser.newContext();
   one.setDefaultTimeout(10000);
@@ -134,7 +171,7 @@ test("event registration, waitlist promotion, attendance and private CSV", async
     );
     await page.reload();
     await page.getByRole("button", { name: "Archive event" }).click();
-    await expect(page.getByText(/^Status archived/)).toBeVisible();
+    await expect(page.locator('[data-stage="archived"]')).toBeVisible();
     expect((await request.get(base + "/events/" + id)).status()).toBe(404);
     await queued.goto(base + "/student/events");
     await expect(

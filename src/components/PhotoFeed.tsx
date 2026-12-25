@@ -14,13 +14,16 @@ export async function PhotoFeed({
   publicOnly = false,
   username,
   editorial = false,
+  community = false,
 }: {
   base: Route;
   query: Query;
   publicOnly?: boolean;
   username?: string;
   editorial?: boolean;
+  community?: boolean;
 }) {
+  const editorialStyle = editorial || community;
   const [viewer, result] = await Promise.all([
     session(),
     feed(query, { publicOnly, ...(username ? { username } : {}) }),
@@ -33,11 +36,11 @@ export async function PhotoFeed({
     return (params.size ? base + "?" + params : base) as Route;
   }
   return (
-    <div className={editorial ? styles.editorialFeed : undefined}>
+    <div className={`${editorialStyle ? styles.editorialFeed : ""} ${community ? styles.communityFeed : ""}`} data-feed-kind={community ? "campus-community" : editorial ? "public-editorial" : undefined}>
       <div
         role="group"
         aria-label="Filter photos"
-        className={`filters photo-filters ${editorial ? styles.editorialFilters : ""}`}
+        className={`filters photo-filters ${editorialStyle ? styles.editorialFilters : ""} ${community ? styles.communityFilters : ""}`}
       >
         {[undefined, ...categories].map((category) => (
           <Link
@@ -59,25 +62,32 @@ export async function PhotoFeed({
       </div>
       {result.posts.length ? (
         <div
-          className={`prints ${editorial ? styles.editorialPrints : ""}`}
-          data-count={editorial ? result.posts.length : undefined}
+          className={`prints ${editorialStyle ? styles.editorialPrints : ""} ${community ? styles.communityPrints : ""}`}
+          data-count={editorialStyle ? result.posts.length : undefined}
         >
           {result.posts.map((post, index) => (
             <PostCard
               key={post.id}
               post={post}
               signedIn={!!viewer}
-              editorial={editorial}
-              eager={editorial && index === 0}
+              editorial={editorialStyle}
+              community={community}
+              eager={editorialStyle && index === 0}
             />
           ))}
         </div>
       ) : (
-        editorial ? (
-          <div className={styles.editorialEmpty} role="status">
-            <span>PUBLIC CONTACT SHEET / EMPTY</span>
+        editorialStyle ? (
+          <div className={`${styles.editorialEmpty} ${community ? styles.communityEmpty : ""}`} role="status">
+            <span>{community ? "CAMPUS CONTACT SHEET / EMPTY" : "PUBLIC CONTACT SHEET / EMPTY"}</span>
             <p>
-              {result.category
+              {community
+                ? result.category
+                  ? `No ${result.category} photographs visible to your account yet.`
+                  : result.saved
+                    ? "No visible bookmarked photographs."
+                    : "No photographs shared with your account yet."
+                : result.category
                 ? username
                   ? `No ${result.category} photographs in this portfolio yet.`
                   : `No public ${result.category} photographs yet.`
@@ -87,7 +97,7 @@ export async function PhotoFeed({
                     ? "No photographs in this portfolio yet."
                     : "No public photographs to show yet."}
             </p>
-            <Link href={base}>{username ? "Return to portfolio" : "See all public photographs"}</Link>
+            <Link href={base}>{community ? "Return to Discover" : username ? "Return to portfolio" : "See all public photographs"}</Link>
           </div>
         ) : (
           <p className="note">
@@ -126,17 +136,19 @@ export function PostCard({
   post,
   signedIn,
   editorial = false,
+  community = false,
   eager = false,
 }: {
   post: Post;
   signedIn: boolean;
   editorial?: boolean;
+  community?: boolean;
   eager?: boolean;
 }) {
   const image = post.images[0];
   if (!image) return null;
   return (
-    <figure className={editorial ? styles.editorialCard : undefined}>
+    <figure className={editorial ? `${styles.editorialCard} ${community ? styles.communityCard : ""}` : undefined}>
       <PhotoDisplay
         photo={image}
         alt={post.caption}
@@ -146,11 +158,11 @@ export function PostCard({
       <figcaption>
         <Link
           href={`/photos/${post.id}`}
-          className={editorial ? styles.editorialTitle : "photo-caption"}
+          className={editorial ? `${styles.editorialTitle} ${community ? styles.communityTitle : ""}` : "photo-caption"}
         >
           {post.caption}
         </Link>
-        <small className={editorial ? styles.editorialCredit : undefined}>
+        <small className={editorial ? `${styles.editorialCredit} ${community ? styles.communityCredit : ""}` : undefined}>
           {editorial ? (
             <>
               <span className={styles.editorialByline}>

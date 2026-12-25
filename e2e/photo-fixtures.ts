@@ -35,7 +35,9 @@ export async function seedPhotos(
     });
   for (const [file, caption, category] of fixtures) {
     const key = createHash("sha256")
-      .update(admin.id + "/test/photo/" + file)
+      // Version the deterministic local fixture key when its visible fixture
+      // content changes; earlier published test rows are immutable.
+      .update(admin.id + "/test/photo/m8-phase6c-v1/" + file)
       .digest("hex");
     const operation = key
       .slice(0, 32)
