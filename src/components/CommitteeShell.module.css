@@ -1,0 +1,349 @@
+.committee {
+  --committee-canvas: #f3ede2;
+  --committee-paper: #fffcf6;
+  --committee-ink: #25241f;
+  --committee-clay: #804633;
+  --committee-olive: #596144;
+  --committee-line: #c8b99f;
+  min-height: 100vh;
+  background: var(--committee-canvas);
+  color: var(--committee-ink);
+}
+
+.committee :global(.site-header) {
+  border-color: var(--committee-line);
+  background: var(--committee-paper);
+  color: var(--committee-ink);
+}
+
+.committee :global(.bar) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.brand),
+.committee :global(.bar > strong) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.bar > strong) {
+  margin-right: auto;
+  font: 560 clamp(1rem, 1.5vw, 1.25rem)/1.2 var(--font-body);
+}
+
+.committee :global(.primary nav) {
+  gap: clamp(0.35rem, 1vw, 1rem);
+}
+
+.committee :global(.primary nav a) {
+  min-height: 44px;
+  padding-inline: 0.55rem;
+  color: #514e45;
+}
+
+.committee :global(.primary nav a:hover),
+.committee :global(.primary nav a[aria-current]) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.primary [aria-current]:after) {
+  bottom: 0;
+  background: var(--committee-clay);
+}
+
+.committee :global(.bar > .relative > button) {
+  border-color: var(--committee-line);
+  color: var(--committee-ink);
+}
+
+.committee :global(.pop) {
+  z-index: 10;
+  border-color: var(--committee-line);
+  background: var(--committee-paper);
+  color: var(--committee-ink);
+  box-shadow: 0 1rem 2.5rem #25241f1c;
+}
+
+.committee :global(.pop a),
+.committee :global(.pop button) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.pop a:hover),
+.committee :global(.pop button:hover) {
+  background: #eee5d7;
+}
+
+.committee :global(.frame) {
+  width: min(100%, 1600px);
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  align-items: start;
+  background: var(--committee-canvas);
+}
+
+.committee :global(.frame > aside) {
+  position: sticky;
+  top: 0;
+  min-width: 0;
+  min-height: calc(100vh - 85px);
+  padding: 1.25rem 0.75rem;
+  border-right: 1px solid var(--committee-line);
+  background: #eee6d8;
+}
+
+.committee :global(aside nav) {
+  gap: 0.2rem;
+}
+
+.committee :global(aside nav a) {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border-left: 2px solid transparent;
+  color: #514e45;
+  text-decoration: none;
+}
+
+.committee :global(aside nav a:hover),
+.committee :global(aside nav a[aria-current]) {
+  border-left-color: var(--committee-clay);
+  background: #e5d9c7;
+  color: var(--committee-ink);
+}
+
+.committee :global(.frame > main) {
+  min-width: 0;
+  min-height: calc(100vh - 85px);
+  background: var(--committee-canvas);
+  color: var(--committee-ink);
+}
+
+.committee :global(main > .wrap.space:not([data-area="admin"])) {
+  width: min(92%, 78rem);
+  padding-block: clamp(1.75rem, 3vw, 3rem);
+}
+
+.committee :global(main > .wrap.space > .tag) {
+  margin: 0 0 0.75rem;
+  color: var(--committee-olive);
+  font: 400 0.68rem/1.5 var(--font-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.committee :global(main > .wrap.space > h1),
+.committee :global(main > .wrap.space[data-area="admin"] > h1) {
+  margin: 0 0 0.75rem;
+  color: var(--committee-ink);
+  font: 580 clamp(2rem, 4.3vw, 3.4rem)/1.04 var(--font-display);
+  letter-spacing: -0.045em;
+}
+
+.committee :global(main > .page > h1) {
+  margin: 0 0 0.65rem;
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+  line-height: 1.05;
+}
+
+.committee :global(main p) {
+  color: #514e45;
+}
+
+.committee :global(main a:not(.cta)) {
+  color: var(--committee-clay);
+  text-underline-offset: 0.18em;
+}
+
+.committee :global(main a:not(.cta):hover) {
+  color: #603222;
+}
+
+.committee :global(.admin-section),
+.committee :global(.metric-card),
+.committee :global(.member-card),
+.committee :global(.contest-section),
+.committee :global(.contest-card) {
+  border-color: var(--committee-line);
+  background: var(--committee-paper);
+  color: var(--committee-ink);
+}
+
+.committee :global(.admin-section) {
+  padding: clamp(1rem, 1.7vw, 1.4rem);
+}
+
+.committee :global(.admin-section h2),
+.committee :global(main h2),
+.committee :global(main h3) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.admin-section h2) {
+  margin-bottom: 0.65rem;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+}
+
+.committee :global(.admin-section p),
+.committee :global(.admin-section small),
+.committee :global(.metric-card dt),
+.committee :global(.contest-card p) {
+  color: #514e45;
+}
+
+.committee :global(.admin-overview-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: 0.8rem;
+}
+
+.committee :global(.metric-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.6rem;
+  margin-block: 1.2rem;
+}
+
+.committee :global(.metric-card) {
+  padding: 0.9rem 1rem;
+}
+
+.committee :global(.metric-card dd) {
+  margin-top: 0.35rem;
+  color: var(--committee-ink);
+  font-size: clamp(1.7rem, 2.4vw, 2.3rem);
+}
+
+.committee :global(.eyebrow),
+.committee :global(.status-badge) {
+  color: #4d563a !important;
+}
+
+.committee :global(.eyebrow) {
+  letter-spacing: 0.055em;
+}
+
+.committee :global(.identity) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.identity label) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.identity input),
+.committee :global(.identity textarea),
+.committee :global(.identity select),
+.committee :global(main input:not([type="checkbox"]):not([type="radio"])),
+.committee :global(main textarea),
+.committee :global(main select) {
+  border-color: #a79a86;
+  background: #fffefa;
+  color: var(--committee-ink);
+}
+
+.committee :global(.identity :is(input, textarea, select):focus),
+.committee :global(main :is(input, textarea, select):focus-visible) {
+  border-color: var(--committee-clay);
+  outline-color: var(--committee-clay);
+}
+
+.committee :global(.identity small),
+.committee :global(.identity p),
+.committee :global(.form-section p) {
+  color: #514e45;
+}
+
+.committee :global(.identity .cta),
+.committee :global(main button.cta),
+.committee :global(main a.cta) {
+  border-color: var(--committee-clay);
+  border-radius: 2px;
+  background: var(--committee-clay);
+  color: #fffdf8;
+}
+
+.committee :global(.identity .cta:hover),
+.committee :global(main button.cta:hover),
+.committee :global(main a.cta:hover) {
+  background: #603222;
+}
+
+.committee :global(.member-card) {
+  margin-block: 0.8rem;
+  padding: 1rem;
+}
+
+.committee :global(.member-card .member) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.member-card .identity button:not(.cta)),
+.committee :global(.contest-section button:not(.cta)) {
+  border-color: var(--committee-line);
+  color: var(--committee-clay);
+}
+
+.committee :global(.contest-card h2 a) {
+  color: var(--committee-ink);
+}
+
+.committee :global(.contest-card h2 a:hover) {
+  color: var(--committee-clay);
+}
+
+.committee :global(.contest-section summary),
+.committee :global(.admin-section summary) {
+  color: var(--committee-ink);
+}
+
+.committee :global(footer) {
+  width: min(92%, 78rem);
+  margin-inline: auto;
+  border-color: var(--committee-line);
+  color: #514e45;
+}
+
+.committee :global(footer a) {
+  color: var(--committee-clay);
+}
+
+@media (max-width: 940px) {
+  .committee :global(.frame > aside) {
+    display: none;
+  }
+
+  .committee :global(.frame) {
+    display: block;
+  }
+
+  .committee :global(.bar > strong) {
+    display: block;
+  }
+
+  .committee :global(.mobile) {
+    display: block;
+  }
+}
+
+@media (max-width: 650px) {
+  .committee :global(.bar) {
+    width: calc(100% - 1.5rem);
+    gap: 0.5rem;
+  }
+
+  .committee :global(.bar > strong) {
+    display: none;
+  }
+
+  .committee :global(main > .wrap.space:not([data-area="admin"])) {
+    width: min(92%, 78rem);
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  .committee :global(.admin-overview-grid),
+  .committee :global(.metric-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .committee :global(.member-card) {
+    padding: 0.8rem;
+  }
+}
