@@ -21,7 +21,7 @@ async function send(path, method, payload, image = false) {
   return result.json();
 }
 for (const [name, caption, category] of files) {
-  const bytes = fs.readFileSync(`public/demo/${name}.webp`);
+  const bytes = fs.readFileSync(`test-fixtures/photos/${name}.webp`);
   const key = createHash("sha256").update(`${account.id}/demo/${name}`).digest("hex");
   const operation = `${key.slice(0,8)}-${key.slice(8,12)}-${key.slice(12,16)}-${key.slice(16,20)}-${key.slice(20,32)}`;
   const state = await send("/api/photography", "POST", {

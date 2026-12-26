@@ -114,8 +114,19 @@ test("photography integrates PostgreSQL ACLs, quotas and isolated local objects"
         );
         const write = (actor, action, payload) =>
           rest("rpc/editorial_write", actor.token, { action, payload });
-        const editorial = (scope, actor) =>
-          read(rest("rpc/editorial_read", actor?.token, { scope }));
+        const editorial = (scope, actor, page = 0) =>
+          read(rest("rpc/editorial_read", actor?.token, { scope, page }));
+        const findAnnouncement = async (scope, actor, idOrTitle, byTitle = false) => {
+          for (let page = 0; page < 10000; page++) {
+            const batch = await editorial(scope, actor, page);
+            const match = batch.announcements.find((row) =>
+              byTitle ? row.title === idOrTitle : row.id === idOrTitle,
+            );
+            if (match) return match;
+            if (batch.announcements.length < 20) return undefined;
+          }
+          return undefined;
+        };
         const adminReport = async (reportId) => {
           for (let page = 0; page < 100; page++) {
             const batch = await read(rest("rpc/editorial_read", admin.token, { scope: "admin", page }));
@@ -143,15 +154,9 @@ test("photography integrates PostgreSQL ACLs, quotas and isolated local objects"
           401,
         );
         assert.ok((await write(admin, "announcement", announcement)).ok);
-        const item = (await editorial("admin", admin)).announcements.find(
-          (row) => row.title === announcement.title,
-        );
+        const item = await findAnnouncement("admin", admin, announcement.title, true);
         assert.ok(item);
-        assert.ok(
-          !(await editorial("campus", member)).announcements.some(
-            (row) => row.id === item.id,
-          ),
-        );
+        assert.equal(await findAnnouncement("campus", member, item.id), undefined);
         assert.ok(
           (
             await write(admin, "announcement", {
@@ -161,16 +166,8 @@ test("photography integrates PostgreSQL ACLs, quotas and isolated local objects"
             })
           ).ok,
         );
-        assert.ok(
-          (await editorial("campus", member)).announcements.some(
-            (row) => row.id === item.id,
-          ),
-        );
-        assert.ok(
-          !(await editorial("public")).announcements.some(
-            (row) => row.id === item.id,
-          ),
-        );
+        assert.ok(await findAnnouncement("campus", member, item.id));
+        assert.equal(await findAnnouncement("public", undefined, item.id), undefined);
         assert.ok((await write(admin, "retract", { id: item.id })).ok);
         assert.ok(
           !(await editorial("campus", member)).announcements.some(

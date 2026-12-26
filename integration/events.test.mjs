@@ -59,7 +59,7 @@ test("events enforce lifecycle, capacity, FIFO and attendee privacy", async (t) 
     capacity: 1,
     operation: randomUUID(),
   };
-  let id, winner, waiter, poster;
+  let id, winner, waiter, poster, decoy;
   await t.test(
     "draft idempotency, poster eligibility, schedule and scoped permissions",
     async () => {
@@ -79,33 +79,51 @@ test("events enforce lifecycle, capacity, FIFO and attendee privacy", async (t) 
       })
         .webp()
         .toBuffer();
-      const reserved = await read(
-        rpc("photo_reserve", a, {
-          operation: randomUUID(),
-          caption: "Synthetic event poster",
-          category: "other",
-          visibility: "public",
-          sizes: [jpeg.length],
-          hashes: [createHash("sha256").update(jpeg).digest("hex")],
-        }),
-      );
-      poster = reserved.id;
-      const image = reserved.images[0].id;
-      const { key } = await read(
-        rpc("photo_claim", a, { post: poster, image }),
-      );
-      for (const variant of Object.keys(variants))
-        await objects.put(key, variant, jpeg);
-      assert.equal(
-        (
-          await queryWorker(
-            "select internal.photo_finish($1,$2,40,30,'{}'::jsonb) as saved",
-            [image, key],
-          )
-        ).rows[0].saved,
+      async function publishPoster(caption, consent = false) {
+        const reserved = await read(
+          rpc("photo_reserve", a, {
+            operation: randomUUID(),
+            caption,
+            category: "other",
+            visibility: "public",
+            sizes: [jpeg.length],
+            hashes: [createHash("sha256").update(jpeg).digest("hex")],
+          }),
+        );
+        const image = reserved.images[0].id;
+        const { key } = await read(
+          rpc("photo_claim", a, { post: reserved.id, image }),
+        );
+        for (const variant of Object.keys(variants))
+          await objects.put(key, variant, jpeg);
+        assert.equal(
+          (
+            await queryWorker(
+              "select internal.photo_finish($1,$2,40,30,'{}'::jsonb) as saved",
+              [image, key],
+            )
+          ).rows[0].saved,
+          true,
+        );
+        assert.ok((await rpc("photo_publish", a, { post: reserved.id })).ok);
+        if (consent)
+          assert.ok(
+            (
+              await rpc("editorial_write", a, {
+                action: "feature_consent",
+                payload: { id: reserved.id, enabled: true },
+              })
+            ).ok,
+          );
+        return { id: reserved.id, image };
+      }
+      const unconsented = await publishPoster("Synthetic event poster");
+      poster = unconsented.id;
+      const approved = await publishPoster(
+        "Synthetic unrelated consented photograph",
         true,
       );
-      assert.ok((await rpc("photo_publish", a, { post: poster })).ok);
+      decoy = approved.id;
       let event = await read(view("admin", admin, id));
       assert.equal(
         (
@@ -134,7 +152,7 @@ test("events enforce lifecycle, capacity, FIFO and attendee privacy", async (t) 
         }),
       );
       await read(apply(id, admin, "schedule"));
-      assert.equal((await read(view("public", null, id))).poster_image, image);
+      assert.equal((await read(view("public", null, id))).poster_image, unconsented.image);
       assert.ok(
         (
           await rpc("editorial_write", a, {
@@ -321,6 +339,7 @@ test("events enforce lifecycle, capacity, FIFO and attendee privacy", async (t) 
         ),
       );
       if (poster) await rpc("photo_delete", a, { post: poster });
+      if (decoy) await rpc("photo_delete", a, { post: decoy });
       await collectPhotos(Date.now() + 660000);
     },
   );

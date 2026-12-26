@@ -7,6 +7,7 @@ import { requireAccount, session } from "@/server/access";
 import { logout } from "@/server/actions";
 import { ownProfile } from "@/server/access";
 import { Avatar } from "./Avatar";
+import styles from "./CommitteeShell.module.css";
 export async function Shell({
   area,
   children,
@@ -21,7 +22,7 @@ export async function Shell({
   const nav = <Navigation area={area} signedIn={!!account} />;
   const profile = account ? await ownProfile() : null;
   return (
-    <div className={area}>
+    <div className={`${area} ${area === "admin" ? styles.committee : ""}`}>
       <header className="site-header">
         <div className="wrap bar">
           <Link className="brand" href="/" aria-label="TPC home">

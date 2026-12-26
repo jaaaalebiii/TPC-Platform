@@ -24,6 +24,16 @@ test("committee can publish and retract an announcement on the public homepage",
   const item = page
     .getByRole("article")
     .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+  let itemFound = false;
+  for (let pageNumber = 0; pageNumber <= 10000; pageNumber++) {
+    await page.goto(`/admin/announcements?page=${pageNumber}`);
+    if (await item.count()) {
+      itemFound = true;
+      break;
+    }
+    if (!(await page.getByRole("link", { name: "Next page" }).count())) break;
+  }
+  expect(itemFound, "new announcement remains reachable through admin pagination").toBe(true);
   await expect(item).toBeVisible();
   await expect(item.getByLabel("Publish at (IST)")).toHaveValue(/T\d{2}:\d{2}$/);
   expect(await (await request.get("/")).text()).toContain(title);
@@ -58,7 +68,7 @@ test("creator consent, moderation and public media visibility", async ({
   const caption = "Synthetic editorial " + randomUUID();
   await page
     .getByLabel("Photographs")
-    .setInputFiles("public/demo/crossing.webp");
+    .setInputFiles("test-fixtures/photos/crossing.webp");
   await page.getByLabel("Caption").fill(caption);
   await page.getByRole("radio", { name: "Public" }).check();
   await page.getByRole("button", { name: "Publish photographs" }).click();
@@ -178,11 +188,33 @@ test("creator consent, moderation and public media visibility", async ({
       .filter({ has: admin.getByRole("button", { name: "Hide content" }) });
     await hide.getByLabel("Decision reason").fill("Synthetic hide decision");
     await hide.getByRole("button", { name: "Hide content" }).click();
-    // Resolved reports move behind unresolved reports in the paginated queue.
-    for (let pageNumber = 0; pageNumber < 20; pageNumber++) {
+    // Resolved reports move behind unresolved reports. Walk the actual queue
+    // pagination rather than assuming a fixed amount of historical test data.
+    let reportFound = false;
+    for (let pageNumber = 0; pageNumber <= 10000; pageNumber++) {
       await admin.goto(`http://127.0.0.1:3100/admin/moderation?page=${pageNumber}`);
-      if (await report.count()) break;
+      if (await report.count()) {
+        reportFound = true;
+        break;
+      }
+      if (!(await admin.getByRole("link", { name: "Next page" }).count())) break;
     }
+    expect(reportFound, "resolved report remains reachable through queue pagination").toBe(true);
+    const adminToken = process.env.TPC_TEST_ACCESS;
+    expect(adminToken, "E2E setup provides the isolated committee identity").toBeTruthy();
+    let storedReport: { resolved: boolean; can_restore: boolean } | undefined;
+    for (let pageNumber = 0; pageNumber <= 10000; pageNumber++) {
+      const moderation = await rest("rpc/editorial_read", adminToken!, {
+        scope: "admin",
+        page: pageNumber,
+      });
+      expect(moderation.ok, "authorized committee can read the moderation queue").toBe(true);
+      const queue = await moderation.json();
+      storedReport = queue.reports.find((item: { reason: string }) => item.reason === reason);
+      if (storedReport || queue.reports.length < 20) break;
+    }
+    expect(storedReport, "the report remains in the authorized moderation response").toBeTruthy();
+    expect(storedReport).toMatchObject({ resolved: true, can_restore: true });
     await expect(
       report.getByRole("button", { name: "Restore content" }),
     ).toBeVisible();

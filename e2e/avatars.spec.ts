@@ -30,7 +30,7 @@ test("profile picture crop, private media, content validation and withdrawal", a
   await expect(page.locator(".avatar-editor [role=alert]")).toContainText("Choose still JPEG");
   await photoInput.setInputFiles({ name: "large.png", mimeType: "image/png", buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
   await expect(page.locator(".avatar-editor [role=alert]")).toContainText("up to 5 MB");
-  await photoInput.setInputFiles("public/demo/crossing.webp");
+  await photoInput.setInputFiles("test-fixtures/photos/crossing.webp");
   const cropDialog = page.getByRole("dialog", { name: "Crop profile picture" });
   await expect(cropDialog).toBeVisible();
   await expect(page.getByText("Selected: crossing.webp")).toBeVisible();
@@ -39,7 +39,7 @@ test("profile picture crop, private media, content validation and withdrawal", a
   await expect(preview).toBeVisible();
   await cropDialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(cropDialog).not.toBeVisible();
-  await photoInput.setInputFiles("public/demo/crossing.webp");
+  await photoInput.setInputFiles("test-fixtures/photos/crossing.webp");
   await expect(cropDialog).toBeVisible();
   await preview.focus();
   await page.keyboard.press("ArrowLeft");
@@ -103,7 +103,7 @@ test("profile picture crop, private media, content validation and withdrawal", a
   await page.goto("/student/profile");
   await expect(page.locator(".portfolio-heading .avatar img")).toBeVisible();
   await page.goto("/student/upload");
-  await page.getByLabel("Photographs").setInputFiles("public/demo/last-bus.webp");
+  await page.getByLabel("Photographs").setInputFiles("test-fixtures/photos/last-bus.webp");
   const caption = "Synthetic avatar attribution";
   await page.getByLabel("Caption").fill(caption);
   await page.getByRole("radio", { name: "Public" }).check();

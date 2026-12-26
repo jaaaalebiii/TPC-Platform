@@ -33,7 +33,7 @@ test("mobile-ready multiple upload, reactions, portfolio, visibility, and deleti
   await page.goto("/student/upload");
   await page
     .getByLabel("Photographs")
-    .setInputFiles(["public/demo/crossing.webp", "public/demo/last-bus.webp"]);
+    .setInputFiles(["test-fixtures/photos/crossing.webp", "test-fixtures/photos/last-bus.webp"]);
   await expect(page.locator(".photo-previews img")).toHaveCount(2);
   const caption = "Synthetic upload " + randomUUID();
   await page.getByLabel("Caption").fill(caption);
@@ -44,7 +44,7 @@ test("mobile-ready multiple upload, reactions, portfolio, visibility, and deleti
   let uploads = 0;
   await page.route("**/api/photography/upload/**", async (route) => {
     if (++uploads !== 2) return route.continue();
-    const bytes = await readFile("public/demo/last-bus.webp");
+    const bytes = await readFile("test-fixtures/photos/last-bus.webp");
     const partial = await page.request.put(route.request().url(), {
       headers: { origin: base },
       data: bytes.subarray(0, 100),
@@ -95,14 +95,14 @@ test("mobile-ready multiple upload, reactions, portfolio, visibility, and deleti
   await expect(page.getByLabel("Caption")).toHaveValue(caption);
   await page
     .getByLabel("Photographs")
-    .setInputFiles(["public/demo/last-bus.webp", "public/demo/crossing.webp"]);
+    .setInputFiles(["test-fixtures/photos/last-bus.webp", "test-fixtures/photos/crossing.webp"]);
   await expect(page.locator(".photo-upload").getByRole("alert")).toContainText(
     "original photographs",
   );
   await expect(page.locator(".photo-previews img")).toHaveCount(0);
   await page
     .getByLabel("Photographs")
-    .setInputFiles(["public/demo/crossing.webp", "public/demo/last-bus.webp"]);
+    .setInputFiles(["test-fixtures/photos/crossing.webp", "test-fixtures/photos/last-bus.webp"]);
   await expect(page.locator(".photo-previews img")).toHaveCount(2);
   await page.route("**/api/photography", async (route) => {
     if (
@@ -204,7 +204,7 @@ test("mobile-ready multiple upload, reactions, portfolio, visibility, and deleti
     const expectedBytes = await Promise.all(
       ["crossing", "last-bus"].map(
         async (file) =>
-          (await readFile(`public/demo/${file}.webp`)).length + 5242880,
+          (await readFile(`test-fixtures/photos/${file}.webp`)).length + 5242880,
       ),
     );
     const usage = await check.query(
@@ -424,7 +424,7 @@ test("compact photo detail preserves portrait and square photographs at all view
   await page
     .context()
     .addCookies([{ name: "tpc-session", value: author.token, url: base }]);
-  const source = await readFile("public/demo/first-light.webp");
+  const source = await readFile("test-fixtures/photos/first-light.webp");
   const portrait = await sharp(source)
     .resize(640, 960, { fit: "cover", position: "attention" })
     .png()
@@ -541,7 +541,7 @@ test("malformed and oversized-decoded files are rejected and the same lease slot
         action: "reserve",
       },
     });
-  const jpeg = await sharp(await readFile("public/demo/first-light.webp"))
+  const jpeg = await sharp(await readFile("test-fixtures/photos/first-light.webp"))
     .withExif({
       IFD0: { Artist: "Synthetic private name" },
       IFD3: {

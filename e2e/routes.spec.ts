@@ -70,7 +70,11 @@ test("each documented route has its own content, headings, navigation and access
         ).toBeVisible();
       } else if (path !== "/admin/moderation")
         await expect(page.locator("form,input,textarea")).toHaveCount(0);
-      if (path === "/student/profile" || path === "/admin/members")
+      if (path === "/student/profile") {
+        await expect(page.locator("main")).toContainText("Student community /");
+        await expect(page.getByRole("heading", { name: "Synthetic photographer" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Your portfolio" })).toBeVisible();
+      } else if (path === "/admin/members")
         await expect(page.locator("main .tag")).toContainText(area);
       else if (path === "/sign-in")
         await expect(page.locator("main .tag")).toHaveText(
@@ -95,10 +99,18 @@ test("each documented route has its own content, headings, navigation and access
         await expect(page.getByRole("link", { name: /Instagram for/ })).toHaveCount(0);
         await expect(page.locator('a[href^="/people/"]')).toHaveCount(0);
         expect(await page.locator("main").innerText()).not.toMatch(/@sitpune\.edu\.in/i);
+      } else if (path === "/explore") {
+        // M8 replaced the old route badge with a publication-style masthead.
+        await expect(
+          page.getByText("The public collection", { exact: true }),
+        ).toBeVisible();
+        await expect(
+          page.getByText("Photographs members have chosen to share publicly."),
+        ).toBeVisible();
       } else if (path !== "/")
         await expect(page.locator("main .tag")).toContainText(
           area +
-            (["/student", "/student/upload", "/explore"].includes(path)
+            (["/student", "/student/upload"].includes(path)
               ? " · Photography"
               : path.endsWith("/contests")
                 ? " · Contests"
@@ -171,43 +183,33 @@ test("category identities survive Back and invalid categories default to All", a
 }) => {
   await asAdmin(page);
   await page.goto("/student?category=__proto__");
-  for (const title of [
-    "First Light",
-    "Crossing Lines",
-    "Last Bus Home",
-    "Into the Wind",
-  ])
-    await expect(
-      page.getByRole("link", { name: title, exact: true }),
-    ).toBeVisible();
+  const allCategory = page.getByRole("link", { name: "All", exact: true });
+  await expect(allCategory).toHaveAttribute("aria-current", "true");
+  await expect.poll(() => page.locator("figure").count()).toBeGreaterThan(0);
   await page.getByRole("link", { name: /^street$/i }).press("Enter");
-  for (const title of ["Crossing Lines", "Last Bus Home"])
-    await expect(
-      page
-        .locator("figure")
-        .filter({ has: page.getByRole("link", { name: title, exact: true }) })
-        .locator("small"),
-    ).toContainText("street");
-  await expect(
-    page.getByRole("link", { name: "First Light", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("link", { name: "Into the Wind", exact: true }),
-  ).toHaveCount(0);
+  await expect(page).toHaveURL("/student?category=street");
+  const streetCards = page.locator("figure");
+  await expect.poll(() => streetCards.count()).toBeGreaterThan(0);
+  const streetTitles = (await streetCards.locator("figcaption > a").allTextContents()).map((title) => title.trim());
+  const streetMetadata = await streetCards.locator("figcaption small").allTextContents();
+  expect(streetTitles.length).toBeGreaterThan(0);
+  expect(streetMetadata.length).toBeGreaterThan(0);
+  expect(streetMetadata.every((metadata) => metadata.toLowerCase().includes("street"))).toBe(true);
   await page.getByRole("link", { name: "Events" }).press("Enter");
   await expect(page).toHaveURL("/student/events");
   await page.goBack();
+  await expect(page).toHaveURL("/student?category=street");
   await expect(
     page
       .getByRole("link", { name: /^street$/i })
       .and(page.locator('[aria-current="true"]')),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "First Light", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("link", { name: "Crossing Lines", exact: true }),
-  ).toBeVisible();
+  await expect.poll(() => page.locator("figure").count()).toBeGreaterThan(0);
+  expect(
+    (await page.locator("figure figcaption small").allTextContents()).every((metadata) =>
+      metadata.toLowerCase().includes("street"),
+    ),
+  ).toBe(true);
   await page.goForward();
   await expect(page).toHaveURL("/student/events");
 });

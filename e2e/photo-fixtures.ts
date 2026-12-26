@@ -42,7 +42,7 @@ export async function seedPhotos(
     const operation = key
       .slice(0, 32)
       .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
-    const bytes = await readFile("public/demo/" + file + ".webp");
+    const bytes = await readFile("test-fixtures/photos/" + file + ".webp");
     const {
       id,
       state,

@@ -1,7 +1,13 @@
-// Independent M1 contract. Do not derive these expectations from application code.
+// Independent route contract. Keep copy expectations explicit rather than
+// deriving them from page components.
 export const expectations = [
   ["/", "Public site", "Home", "A few frames"],
-  ["/explore", "Public site", "Explore", "Crossing Lines"],
+  [
+    "/explore",
+    "Public site",
+    "Explore",
+    "The public collection",
+  ],
   [
     "/contests",
     "Public site",
@@ -22,7 +28,12 @@ export const expectations = [
   ],
   ["/members", "Public site", "Members", "The people behind the lens."],
   ["/sign-in", "Public site", "Sign in", "Use your @sitpune.edu.in email"],
-  ["/student", "Student community", "Discover", "Last Bus Home"],
+  [
+    "/student",
+    "Student community",
+    "Discover",
+    "A closer view of photographs shared with the campus community.",
+  ],
   [
     "/student/contests",
     "Student community",

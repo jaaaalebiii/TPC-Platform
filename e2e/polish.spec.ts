@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { identity, rest } from "../scripts/synthetic.mjs";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 
 test("dragged photographs validate before preview and remain removable", async ({ page }) => {
   const owner = await identity();
@@ -32,12 +32,12 @@ test("dragged photographs validate before preview and remain removable", async (
   });
   await expect(page.locator(".photo-upload").getByRole("alert")).toContainText("still JPEG, PNG or WebP");
   await expect(page.locator(".photo-previews img")).toHaveCount(0);
-  await zone.evaluate(async (element) => {
-    const response = await fetch("/demo/crossing.webp");
+  const fixture = Array.from(await readFile("test-fixtures/photos/crossing.webp"));
+  await zone.evaluate(async (element, bytes) => {
     const data = new DataTransfer();
-    data.items.add(new File([await response.arrayBuffer()], "crossing.webp", { type: "image/webp" }));
+    data.items.add(new File([new Uint8Array(bytes)], "crossing.webp", { type: "image/webp" }));
     element.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: data }));
-  });
+  }, fixture);
   await expect(page.locator(".photo-previews img")).toHaveCount(1);
   await expect(page.getByText("crossing.webp", { exact: true })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Campus only" })).toBeChecked();

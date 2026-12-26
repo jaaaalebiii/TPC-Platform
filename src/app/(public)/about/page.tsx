@@ -48,7 +48,6 @@ function Photograph({ post, index }: { post: Post; index: number }) {
       <Link
         href={`/photos/${post.id}`}
         className={styles.imageLink}
-        aria-label={`View photograph: ${post.caption}`}
       >
         <PhotoDisplay photo={image} alt={post.caption} />
       </Link>
